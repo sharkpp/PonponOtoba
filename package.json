@@ -1,0 +1,12 @@
+{
+  "name": "ponpon-otoba",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Touch sound playground web app",
+  "scripts": {
+    "test": "node tools/test.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

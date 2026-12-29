@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ぽんぽんおとば</title>
+<meta name="theme-color" content="#fff7e8">
+<style>
+:root{
+  --bg:#fff7e8; --ink:#263238; --muted:#6e7d85; --line:#e5dcc6;
+  --coral:#ff7a66; --teal:#2bb3a3; --yellow:#ffc94d; --blue:#5b8def;
+  --red:#eb3c3c; --card:#fff; --radius:20px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:16px;color:var(--ink)}
+svg.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{min-height:100dvh}
+.screen{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 0 14px}
+.topbar h1{font-size:26px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{width:52px;height:52px;border-radius:50%;background:var(--card);
+  border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.iconbtn.on{background:var(--coral);color:#fff;border-color:var(--coral)}
+.iconbtn:active{transform:scale(.94)}
+.sub{color:var(--muted);margin:0 0 14px}
+.banner{display:flex;align-items:center;gap:10px;background:#ffeeD6;border:2px solid var(--yellow);
+  border-radius:16px;padding:10px 14px;margin-bottom:14px;font-weight:700;color:#8a5a00}
+.banner button{margin-left:auto;background:var(--coral);color:#fff;border-radius:999px;
+  padding:8px 18px;font-weight:700;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (min-aspect-ratio:1/1){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;
+  position:relative;text-align:center;padding:0;width:100%}
+.card .thumb{aspect-ratio:4/3;position:relative;overflow:hidden;background:#dceefb}
+.card .thumb img,.card .thumb .bgfill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .cname{font-size:19px;font-weight:700;padding:10px 8px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cauthor{font-size:13px;color:var(--muted);padding:0 8px 12px;min-height:18px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{position:absolute;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;color:#fff;border:3px solid #fff;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.badge svg.ic{width:24px;height:24px}
+.badge.edit{top:10px;right:10px;background:var(--coral)}
+.badge.dl{top:10px;left:10px;background:var(--blue)}
+.badge.info{top:10px;right:10px;background:#fff;color:var(--blue);border-color:var(--line)}
+.orienttag{position:absolute;left:10px;bottom:10px;background:rgba(38,50,56,.75);color:#fff;
+  font-size:12px;border-radius:999px;padding:3px 10px;z-index:2}
+.blank{border:3px dashed var(--teal);border-radius:24px;background:transparent;color:var(--teal);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  min-height:200px;padding:18px 10px;width:100%}
+.blank .btitle{font-size:21px;font-weight:700}
+.blank .bsub{font-size:13px}
+.blank .newbtn{margin-top:10px;border:2px solid var(--teal);border-radius:999px;
+  padding:8px 18px;font-weight:700;color:var(--teal);background:#fff;font-size:15px}
+/* play stage */
+#stageWrap{position:fixed;inset:0;background:#20303a;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;overflow:hidden;background:#bfe6ff;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage .bgimg{position:absolute;inset:0;width:100%;height:100%}
+.spotmark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
+.spotmark .ring{position:absolute;inset:0;border-radius:50%}
+.spotmark.rect .ring{border-radius:18%}
+.spotmark.faint .ring{border:3px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.14)}
+.spotmark.clear .ring{border:4px solid rgba(255,255,255,.95);background:rgba(255,201,77,.35)}
+.spotmark .num{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);
+  background:var(--blue);color:#fff;border:3px solid #fff;border-radius:50%;
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.spotmark.selected .ring{border:4px dashed var(--coral);background:rgba(255,122,102,.18)}
+.spotmark.selected .num{background:var(--coral)}
+.spotmark.pulse{animation:pulse .45s ease-out}
+.spotmark.wiggle{animation:wiggle .5s ease-in-out}
+.spotmark.grow{animation:grow .45s ease-out}
+@keyframes pulse{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}
+@keyframes wiggle{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(-50%,-50%) rotate(-5deg)}75%{transform:translate(-50%,-50%) rotate(5deg)}}
+@keyframes grow{0%{scale:1}40%{scale:1.18}100%{scale:1}}
+.ripple{position:absolute;border:5px solid var(--coral);border-radius:50%;pointer-events:none;z-index:5;
+  transform:translate(-50%,-50%);animation:ripple .7s ease-out forwards}
+@keyframes ripple{from{width:20px;height:20px;opacity:1}to{width:170px;height:170px;opacity:0}}
+.note-float{position:absolute;z-index:5;pointer-events:none;color:var(--coral);
+  animation:notefloat 1.1s ease-out forwards;font-weight:700}
+@keyframes notefloat{from{transform:translateY(0);opacity:1}to{transform:translateY(-90px);opacity:0}}
+.playbtn{position:absolute;z-index:10;width:60px;height:60px;border-radius:50%;background:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(0,0,0,.2);color:var(--ink)}
+.playbtn:active{transform:scale(.93)}
+.playbtn .recdot{width:26px;height:26px;border-radius:50%;background:var(--red)}
+#playTitle{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:10;background:#fff;
+  border-radius:999px;padding:10px 30px;font-size:21px;font-weight:700;transition:opacity 1s;pointer-events:none;
+  max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recBanner{position:absolute;top:92px;left:16px;right:16px;z-index:11;background:#fff;
+  border:3px solid var(--red);border-radius:20px;padding:12px 16px}
+#recBanner .row{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+#recBanner .dot{width:16px;height:16px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#recStop{margin-left:auto;background:var(--red);color:#fff;border-radius:14px;width:56px;height:48px;
+  display:flex;align-items:center;justify-content:center}
+#recStop .sq{width:20px;height:20px;background:#fff;border-radius:4px}
+#recIdle{color:var(--muted);font-size:14px;margin-top:6px}
+#recBar{height:8px;background:#f3e2dd;border-radius:4px;margin-top:8px;overflow:hidden}
+#recBarFill{height:100%;background:var(--red);border-radius:4px}
+#recMini{position:absolute;top:16px;right:16px;z-index:11;background:#fff;border:3px solid var(--red);
+  border-radius:999px;padding:10px 18px;display:flex;align-items:center;gap:14px}
+#recMini .dot{width:16px;height:16px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+#recMini .sq{width:20px;height:20px;background:var(--red);border-radius:4px}
+#recMiniBar{position:absolute;top:0;left:0;height:5px;background:var(--red);z-index:12}
+.rotatePrompt{position:absolute;inset:0;z-index:9;background:rgba(255,247,232,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.rotatePrompt .big{font-size:34px;font-weight:700}
+.rotatePrompt svg.ic{width:72px;height:72px;color:var(--teal)}
+/* forms */
+.panel{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.panel h2{font-size:18px;margin:0 0 14px}
+.field{margin-bottom:16px}
+.field label{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
+.field input[type=text],.field input[type=number],.field textarea,.field select{
+  width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.field textarea{min-height:96px;resize:vertical}
+.field input[type=number]{text-align:right}
+.seg{display:flex;background:#f0ebde;border-radius:16px;padding:5px;gap:4px}
+.seg button{flex:1;border-radius:12px;padding:11px 4px;font-size:15px;color:var(--muted);font-weight:700}
+.seg button.on{background:var(--teal);color:#fff}
+.seg button:disabled{opacity:.4}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;
+  padding:14px 26px;font-size:17px;font-weight:700;background:var(--coral);color:#fff}
+.btn.teal{background:var(--teal)} .btn.blue{background:var(--blue)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.block{display:flex;width:100%}
+.btn:active{transform:scale(.97)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap}
+.btnrow .btn{flex:1}
+input[type=range]{width:100%;accent-color:var(--teal);height:36px}
+.sliderrow{display:flex;align-items:center;gap:12px}
+.sliderrow .val{min-width:64px;text-align:right;font-weight:700}
+.toggle{width:64px;height:36px;border-radius:999px;background:#d7d7d7;position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;
+  background:#fff;transition:left .15s}
+.toggle.on{background:var(--teal)} .toggle.on::after{left:32px}
+.listrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.listrow:last-child{border-bottom:none}
+.chiprow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:700}
+.chip.on{background:var(--yellow);border-color:var(--yellow)}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;background:#fff;border:2px solid var(--line);border-radius:14px;
+  padding:12px 1px;font-weight:700;color:var(--muted);font-size:14px;white-space:nowrap}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+/* editor */
+.editor{display:flex;flex-direction:column;gap:0}
+#previewBox{display:flex;align-items:center;justify-content:center;background:#e9e2cf;
+  border-radius:20px;padding:12px;min-height:300px}
+#previewStage{position:relative;overflow:hidden;border-radius:16px;background:#bfe6ff;touch-action:none}
+#previewStage .bgimg{position:absolute;inset:0;width:100%;height:100%}
+@media (min-aspect-ratio:1/1) and (min-width:760px){
+  .editor{flex-direction:row;align-items:flex-start;gap:18px}
+  .editor .left{flex:1.25;position:sticky;top:12px}
+  .editor .right{flex:1;min-width:340px}
+}
+.thumbgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.thumbgrid button{border-radius:14px;overflow:hidden;border:3px solid transparent;padding:0;position:relative;aspect-ratio:4/3;background:#dceefb}
+.thumbgrid button.on{border-color:var(--coral)}
+.thumbgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.colorgrid{display:flex;gap:10px;flex-wrap:wrap}
+.colorgrid button{width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.colorgrid button.on{box-shadow:0 0 0 4px var(--coral)}
+.soundgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.soundgrid button{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);
+  border-radius:16px;padding:12px;font-weight:700;text-align:left}
+.soundgrid button.on{background:#ffeeD6;border-color:var(--coral)}
+.soundgrid .playic{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.radiorow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;
+  border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;font-weight:700;font-size:16px}
+.radiorow.on{background:#ffeeD6;border-color:var(--coral)}
+.radiorow .radio{width:24px;height:24px;border-radius:50%;border:3px solid var(--muted);flex:none;position:relative}
+.radiorow.on .radio{border-color:var(--coral)}
+.radiorow.on .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--coral)}
+.radiorow .note{margin-left:auto;color:var(--muted);font-size:13px;font-weight:400}
+.warn{background:#ffeeD6;border:2px solid var(--yellow);border-radius:14px;padding:12px 14px;
+  color:#8a5a00;margin-bottom:14px;font-size:15px}
+/* modal */
+#modalRoot:empty{display:none}
+.overlay{position:fixed;inset:0;background:rgba(38,50,56,.55);z-index:50;
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.sheet{background:#fff;border-radius:28px;padding:26px 22px;width:100%;max-width:480px;
+  max-height:92dvh;overflow-y:auto;text-align:center}
+.sheet h2{margin:0 0 8px;font-size:23px}
+.sheet .desc{color:var(--muted);margin:0 0 18px;white-space:pre-wrap}
+.sheet .field{text-align:left}
+.kukuQ{font-size:44px;font-weight:700;margin:14px 0 20px}
+.kukuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kukuGrid button{background:var(--bg);border:2px solid var(--line);border-radius:16px;
+  padding:20px 0;font-size:26px;font-weight:700}
+.kukuGrid button:active{background:var(--yellow)}
+.pinDots{font-size:30px;letter-spacing:12px;margin:10px 0 18px;min-height:40px}
+.pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:0 auto}
+.pinPad button{background:var(--bg);border:2px solid var(--line);border-radius:16px;
+  padding:18px 0;font-size:26px;font-weight:700}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tag{display:inline-block;background:var(--bg);border:2px solid var(--line);border-radius:999px;
+  padding:4px 14px;margin:3px;color:var(--muted);font-size:14px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:80;background:var(--ink);
+  color:#fff;border-radius:999px;padding:13px 26px;font-weight:700;opacity:0;pointer-events:none;
+  transition:opacity .25s;max-width:92vw;text-align:center}
+#toast.show{opacity:1}
+.recitem{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);
+  border-radius:20px;padding:14px;margin-bottom:12px}
+.recitem .meta{flex:1;min-width:0;text-align:left}
+.recitem .rname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recitem .rsub{color:var(--muted);font-size:13px}
+.smallbtn{width:48px;height:48px;border-radius:50%;background:var(--bg);border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--ink);flex:none}
+.smallbtn.play{background:var(--teal);color:#fff;border-color:var(--teal)}
+.timeline{position:relative;height:64px;margin:8px 6px 2px}
+.timeline .line{position:absolute;left:0;right:0;top:38px;height:5px;background:var(--line);border-radius:3px}
+.timeline .tick{position:absolute;top:20px;width:6px;height:38px;border-radius:3px;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<input type="file" id="filePicker" style="display:none">
+<script>
+"use strict";
+/* ===== icons (Tabler Icons, MIT) ===== */
+const ICONS={
+home:"M5 12l-2 0l9 -9l9 9l-2 0|M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7|M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6",
+pencil:"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4|M13.5 6.5l4 4",
+settings:"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065|M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0",
+download:"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2|M7 11l5 5l5 -5|M12 4l0 12",
+upload:"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2|M7 9l5 -5l5 5|M12 4l0 12",
+info:"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0|M12 9h.01|M11 12h1v4h1",
+x:"M18 6l-12 12|M6 6l12 12",
+check:"M5 12l5 5l10 -10",
+plus:"M12 5l0 14|M5 12l14 0",
+trash:"M4 7l16 0|M10 11l0 6|M14 11l0 6|M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12|M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3",
+play:"M7 4v16l13 -8l-13 -8",
+music:"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M9 17v-13h10v13|M9 8h10",
+back:"M5 12l14 0|M5 12l6 6|M5 12l6 -6",
+share:"M3 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M15 6a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M15 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M8.7 10.7l6.6 -3.4|M8.7 13.3l6.6 3.4",
+lock:"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6|M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0|M8 11v-4a4 4 0 1 1 8 0v4",
+rotate:"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5",
+mic:"M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5|M5 10a7 7 0 0 0 14 0|M8 21l8 0|M12 17l0 4",
+};
+const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n].split("|").map(d=>`<path d="${d}"/>`).join("")}</svg>`;
+
+/* ===== utils ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmtDur=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")};
+const fmtDate=iso=>{const d=new Date(iso);return isNaN(d)?"":`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+let toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+function pickFile(accept){return new Promise(res=>{const fp=$("#filePicker");
+  fp.value="";fp.accept=accept;fp.onchange=()=>res(fp.files[0]||null);fp.click()})}
+function downloadBlob(blob,name){const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function shareBlob(blob,name){if(!navigator.canShare)return false;
+  const f=new File([blob],name,{type:blob.type||"application/octet-stream"});
+  if(!navigator.canShare({files:[f]}))return false;
+  try{await navigator.share({files:[f],title:name});return true}catch(e){return false}}
+
+/* ===== settings ===== */
+const SET_KEY="ponpon-otoba-settings";
+let settings={homeLock:"none",editLock:"none",pinHash:"",recDisplay:"normal",recIdleSec:5};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SET_KEY)||"{}"))}catch(e){}
+const saveSettings=()=>localStorage.setItem(SET_KEY,JSON.stringify(settings));
+const pinHashOf=pin=>{let h=5381;for(const c of "ponpon:"+pin)h=((h<<5)+h+c.charCodeAt(0))>>>0;return String(h)};
+
+/* ===== IndexedDB ===== */
+let db=null;
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open("ponpon-otoba",1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore("asobiba",{keyPath:"id"});
+    r.result.createObjectStore("recordings",{keyPath:"id"})};
+  r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+const idb=(store,mode,fn)=>new Promise((res,rej)=>{
+  const tx=db.transaction(store,mode),st=tx.objectStore(store),rq=fn(st);
+  rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)});
+const dbAll=s=>idb(s,"readonly",st=>st.getAll());
+const dbPut=(s,v)=>idb(s,"readwrite",st=>st.put(v));
+const dbDel=(s,k)=>idb(s,"readwrite",st=>st.delete(k));
+
+/* ===== builtin backgrounds (SVG scenes) ===== */
+function sceneSVG(kind){
+  const sky={animals:"#bee8ff",music:"#ffe6f0",vehicle:"#cdeeff",sea:"#aae1fa",forest:"#cdf0d7",food:"#fff0cd"}[kind]||"#bee8ff";
+  let inner=`<rect width="800" height="600" fill="${sky}"/><circle cx="560" cy="105" r="46" fill="#ffc94d"/>`;
+  const cloud=(x,y,s)=>`<g fill="#fff"><circle cx="${x-s}" cy="${y}" r="${s*.7}"/><circle cx="${x}" cy="${y-8}" r="${s}"/><circle cx="${x+s}" cy="${y}" r="${s*.75}"/></g>`;
+  inner+=cloud(320,100,40)+cloud(500,72,32);
+  const hills=`<ellipse cx="180" cy="640" rx="420" ry="240" fill="#96d78c"/><ellipse cx="640" cy="660" rx="400" ry="250" fill="#78c87d"/>`;
+  const cat=(x,y,s)=>`<g><polygon points="${x-s*.62},${y-s*.35} ${x-s*.55},${y-s*.95} ${x-s*.12},${y-s*.62}" fill="#ffaa50"/>
+    <polygon points="${x+s*.62},${y-s*.35} ${x+s*.55},${y-s*.95} ${x+s*.12},${y-s*.62}" fill="#ffaa50"/>
+    <circle cx="${x}" cy="${y}" r="${s*.72}" fill="#ffaa50"/>
+    <circle cx="${x-s*.28}" cy="${y-s*.08}" r="${s*.09}" fill="#263238"/><circle cx="${x+s*.28}" cy="${y-s*.08}" r="${s*.09}" fill="#263238"/>
+    <path d="M${x-s*.22} ${y+s*.1} Q${x} ${y+s*.38} ${x+s*.22} ${y+s*.1}" stroke="#263238" stroke-width="${s*.07}" fill="none" stroke-linecap="round"/></g>`;
+  const dog=(x,y,s)=>`<g><ellipse cx="${x-s*.68}" cy="${y-s*.15}" rx="${s*.3}" ry="${s*.6}" fill="#966a46"/>
+    <ellipse cx="${x+s*.68}" cy="${y-s*.15}" rx="${s*.3}" ry="${s*.6}" fill="#966a46"/>
+    <circle cx="${x}" cy="${y}" r="${s*.72}" fill="#be8c5f"/>
+    <ellipse cx="${x}" cy="${y+s*.34}" rx="${s*.38}" ry="${s*.28}" fill="#f0d7b4"/>
+    <circle cx="${x-s*.28}" cy="${y-s*.18}" r="${s*.09}" fill="#263238"/><circle cx="${x+s*.28}" cy="${y-s*.18}" r="${s*.09}" fill="#263238"/>
+    <ellipse cx="${x}" cy="${y+s*.24}" rx="${s*.16}" ry="${s*.12}" fill="#263238"/></g>`;
+  const bird=(x,y,s)=>`<g><ellipse cx="${x}" cy="${y}" rx="${s*.75}" ry="${s*.65}" fill="#5aaaf0"/>
+    <ellipse cx="${x-s*.5}" cy="${y+s*.28}" rx="${s*.42}" ry="${s*.3}" fill="#3c82d2"/>
+    <circle cx="${x+s*.32}" cy="${y-s*.2}" r="${s*.11}" fill="#fff"/><circle cx="${x+s*.35}" cy="${y-s*.2}" r="${s*.06}" fill="#263238"/>
+    <polygon points="${x+s*.68},${y-s*.05} ${x+s*1.08},${y+s*.12} ${x+s*.66},${y+s*.3}" fill="#ffc94d"/></g>`;
+  const note=(x,y,s,c)=>`<g fill="${c}"><ellipse cx="${x-s*.2}" cy="${y+s*.55}" rx="${s*.36}" ry="${s*.28}"/>
+    <rect x="${x+s*.1}" y="${y-s*.85}" width="${s*.14}" height="${s*1.4}"/>
+    <polygon points="${x+s*.1},${y-s*.85} ${x+s*.72},${y-s*.6} ${x+s*.72},${y-s*.05} ${x+s*.1},${y-s*.3}"/></g>`;
+  if(kind==="animals")inner+=hills+cat(315,395,84)+dog(465,405,82)+bird(505,268,54);
+  else if(kind==="music")inner+=`<ellipse cx="400" cy="680" rx="560" ry="240" fill="#ffcdDC"/>`
+    +note(320,335,98,"#ff7a66")+note(435,262,84,"#2bb3a3")+note(525,395,72,"#9775fa");
+  else if(kind==="vehicle")inner+=`<rect y="470" width="800" height="130" fill="#78828c"/>`
+    +[0,1,2,3,4].map(i=>`<rect x="${30+i*160}" y="528" width="80" height="14" fill="#fff"/>`).join("")
+    +`<rect x="215" y="225" width="370" height="255" rx="40" fill="#ffc94d"/>`
+    +[0,1,2].map(i=>`<rect x="${245+i*115}" y="262" width="92" height="92" rx="14" fill="#bee6fa"/>`).join("")
+    +`<circle cx="305" cy="485" r="46" fill="#263238"/><circle cx="500" cy="485" r="46" fill="#263238"/>
+      <circle cx="305" cy="485" r="20" fill="#fff"/><circle cx="500" cy="485" r="20" fill="#fff"/>`;
+  else if(kind==="sea")inner+=`<rect y="270" width="800" height="330" fill="#50b4e6"/>`
+    +[0,1,2].map(r=>[0,1,2,3].map(i=>`<path d="M${60+i*200+(r%2)*90} ${340+r*85} q45 -34 90 0" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>`).join("")).join("")
+    +`<ellipse cx="360" cy="440" rx="130" ry="72" fill="#ff7a66"/>
+      <polygon points="478,440 575,372 575,508" fill="#f06450"/>
+      <circle cx="300" cy="422" r="17" fill="#fff"/><circle cx="300" cy="422" r="9" fill="#263238"/>`;
+  else if(kind==="forest")inner+=hills+[[305,200],[425,262],[540,190]].map(([x,s])=>
+    `<rect x="${x-13}" y="430" width="26" height="130" fill="#966a46"/>
+     <polygon points="${x},${430-s} ${x-s*.62},450 ${x+s*.62},450" fill="#3ca05f"/>`).join("");
+  else if(kind==="food")inner+=`<ellipse cx="400" cy="680" rx="560" ry="240" fill="#ffdcAA"/>
+    <circle cx="325" cy="385" r="88" fill="#f05050"/><rect x="318" y="262" width="13" height="46" rx="6" fill="#825a32"/>
+    <ellipse cx="372" cy="272" rx="42" ry="23" fill="#69be6e"/>
+    <rect x="445" y="345" width="170" height="140" rx="18" fill="#ff8fab"/>
+    <rect x="445" y="345" width="170" height="52" rx="18" fill="#fff"/>
+    <circle cx="530" cy="318" r="30" fill="#dc3246"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">${inner}</svg>`;
+}
+const BUILTIN_BGS=[["animals","どうぶつ"],["music","がっき"],["vehicle","のりもの"],
+  ["sea","うみ"],["forest","もり"],["food","たべもの"]];
+const bgDataURL=id=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sceneSVG(id));
+
+/* ===== builtin sounds (synth) ===== */
+const BUILTIN_SOUNDS=[
+ ["pon","ぽん",.4],["pin","ぴん",.6],["pop","ぽっぷ",.25],["drum","たいこ",.5],
+ ["bell","すず",1.2],["marimba","まりんば",.5],["cat","ねこのこえ風",.55],
+ ["dog","いぬのこえ風",.5],["bird","とりのこえ風",.6],["frog","かえるのこえ風",.6],
+ ["horn","くらくしょん",.65],["whistle","ふえ",.7]];
+const soundDur=id=>(BUILTIN_SOUNDS.find(s=>s[0]===id)||[])[2]||.5;
+const noiseCache=new WeakMap();
+function noiseBuf(ctx){if(noiseCache.has(ctx))return noiseCache.get(ctx);
+  const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noiseCache.set(ctx,b);return b}
+function synth(ctx,dest,id,when,pitch,vol){
+  const g=ctx.createGain();g.gain.value=vol;g.connect(dest);
+  const osc=(type,f0,f1,t0,dur,peak=.9)=>{const o=ctx.createOscillator(),og=ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0*pitch,when+t0);
+    if(f1)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1*pitch),when+t0+dur);
+    og.gain.setValueAtTime(0,when+t0);og.gain.linearRampToValueAtTime(peak,when+t0+.012);
+    og.gain.exponentialRampToValueAtTime(.001,when+t0+dur);
+    o.connect(og);og.connect(g);o.start(when+t0);o.stop(when+t0+dur+.05);return o};
+  const noise=(t0,dur,freq,peak=.7,type="lowpass")=>{const s=ctx.createBufferSource();
+    s.buffer=noiseBuf(ctx);const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq*pitch;
+    const ng=ctx.createGain();ng.gain.setValueAtTime(peak,when+t0);
+    ng.gain.exponentialRampToValueAtTime(.001,when+t0+dur);
+    s.connect(f);f.connect(ng);ng.connect(g);s.start(when+t0);s.stop(when+t0+dur+.05)};
+  switch(id){
+    case "pon":osc("sine",540,170,0,.38);break;
+    case "pin":osc("triangle",880,880,0,.55);osc("sine",1760,1760,0,.3,.25);break;
+    case "pop":osc("square",300,900,0,.16,.5);break;
+    case "drum":noise(0,.28,900,.8);osc("sine",130,60,0,.42);break;
+    case "bell":osc("sine",1568,1568,0,1.15,.6);osc("sine",2093,2093,0,.8,.35);osc("sine",2637,2637,0,.5,.2);break;
+    case "marimba":osc("sine",660,660,0,.45);osc("sine",1980,1980,0,.12,.3);break;
+    case "cat":{const o=osc("sawtooth",620,0,0,.52,.4);
+      o.frequency.setValueAtTime(620*pitch,when);
+      o.frequency.linearRampToValueAtTime(920*pitch,when+.18);
+      o.frequency.linearRampToValueAtTime(480*pitch,when+.5);
+      const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=1800;
+      o.disconnect();o.connect(f);f.connect(g);break}
+    case "dog":osc("square",240,130,0,.18,.55);osc("square",240,130,.24,.2,.55);break;
+    case "bird":[0,.2,.4].forEach(t=>osc("sine",2400,3300,t,.16,.5));break;
+    case "frog":[0,.22,.44].forEach(t=>osc("square",170,120,t,.16,.5));break;
+    case "horn":osc("sawtooth",370,370,0,.6,.32);osc("sawtooth",466,466,0,.6,.32);break;
+    case "whistle":{const o=osc("sine",1750,1750,0,.65,.5);
+      const lfo=ctx.createOscillator(),lg=ctx.createGain();
+      lfo.frequency.value=22;lg.gain.value=90*pitch;lfo.connect(lg);lg.connect(o.frequency);
+      lfo.start(when);lfo.stop(when+.7);break}
+    default:osc("sine",660,440,0,.4);
+  }
+  return soundDur(id);
+}
+
+/* ===== audio engine ===== */
+let AC=null;const bufferCache=new Map();let activeNodes=[];
+function audioCtx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();return AC}
+async function decodeBlob(blob){const key=blob.size+":"+blob.type+":"+(blob._uid||(blob._uid=uid()));
+  if(bufferCache.has(key))return bufferCache.get(key);
+  const buf=await audioCtx().decodeAudioData(await blob.arrayBuffer());
+  bufferCache.set(key,buf);return buf}
+async function itemDuration(item,pitchMul=1){
+  if(item.source==="builtin")return soundDur(item.builtinId);
+  if(item.blob){try{const b=await decodeBlob(item.blob);
+    return b.duration/(pitchMul*Math.pow(2,(item.pitch||0)/12))}catch(e){return .5}}
+  return .5}
+/* play one sound item; returns duration seconds */
+async function playItem(item,pitchMul=1,overlap=true){
+  const ctx=audioCtx();
+  if(!overlap){activeNodes.forEach(n=>{try{n.stop()}catch(e){}});activeNodes=[]}
+  const pitch=pitchMul*Math.pow(2,(item.pitch||0)/12),vol=(item.volume??80)/100;
+  if(item.source==="builtin"){
+    const g=ctx.createGain();g.connect(ctx.destination);
+    const dur=synth(ctx,g,item.builtinId,ctx.currentTime,pitch,vol);
+    return dur;
+  }
+  if(item.blob){
+    const buf=await decodeBlob(item.blob);
+    const src=ctx.createBufferSource();src.buffer=buf;src.playbackRate.value=pitch;
+    const g=ctx.createGain();g.gain.value=vol;src.connect(g);g.connect(ctx.destination);
+    src.start();activeNodes.push(src);
+    return buf.duration/pitch;
+  }
+  return .3;
+}
+
+/* ===== zip (store / deflate via CompressionStream) ===== */
+const CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;
+  for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0}
+async function deflateRaw(bytes){if(typeof CompressionStream==="undefined")return null;
+  try{const cs=new CompressionStream("deflate-raw");
+    const buf=await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer();
+    return new Uint8Array(buf)}catch(e){return null}}
+async function inflateRaw(bytes){const ds=new DecompressionStream("deflate-raw");
+  const buf=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer();
+  return new Uint8Array(buf)}
+/* entries: [{name, data:Uint8Array}] -> Blob */
+async function zipWrite(entries){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  for(const e of entries){
+    const name=enc.encode(e.name),crc=crc32(e.data);
+    let method=0,stored=e.data;
+    const def=await deflateRaw(e.data);
+    if(def&&def.length<e.data.length){method=8;stored=def}
+    const head=new DataView(new ArrayBuffer(30));
+    head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);
+    head.setUint16(6,0x0800,true);head.setUint16(8,method,true);
+    head.setUint32(14,crc,true);head.setUint32(18,stored.length,true);
+    head.setUint32(22,e.data.length,true);head.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(head.buffer),name,stored);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true);cen.setUint16(10,method,true);
+    cen.setUint32(16,crc,true);cen.setUint32(20,stored.length,true);
+    cen.setUint32(24,e.data.length,true);cen.setUint16(28,name.length,true);
+    cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+stored.length;
+  }
+  const cenSize=central.reduce((a,p)=>a+p.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:"application/zip"});
+}
+async function zipRead(blob){
+  const buf=new Uint8Array(await blob.arrayBuffer());
+  const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+  let eocd=-1;
+  for(let i=buf.length-22;i>=Math.max(0,buf.length-66000);i--)
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+  if(eocd<0)throw new Error("zipファイルとして読めませんでした");
+  const count=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);
+  const dec=new TextDecoder(),out=new Map();
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error("zipの中身が壊れています");
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true);
+    const nlen=dv.getUint16(p+28,true),elen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true);
+    const lho=dv.getUint32(p+42,true);
+    const name=dec.decode(buf.slice(p+46,p+46+nlen));
+    const lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true);
+    const start=lho+30+lnlen+lelen;
+    const raw=buf.slice(start,start+csize);
+    let data;
+    if(method===0)data=raw;
+    else if(method===8)data=await inflateRaw(raw);
+    else throw new Error("対応していない圧縮方式です");
+    out.set(name,data);
+    p+=46+nlen+elen+clen;
+  }
+  return out;
+}
+
+/* ===== WAV encode / recording render ===== */
+function wavBlob(buffer){
+  const ch=Math.min(2,buffer.numberOfChannels),sr=buffer.sampleRate,len=buffer.length;
+  const out=new DataView(new ArrayBuffer(44+len*ch*2));
+  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
+  wstr(0,"RIFF");out.setUint32(4,36+len*ch*2,true);wstr(8,"WAVEfmt ");
+  out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,ch,true);
+  out.setUint32(24,sr,true);out.setUint32(28,sr*ch*2,true);
+  out.setUint16(32,ch*2,true);out.setUint16(34,16,true);
+  wstr(36,"data");out.setUint32(40,len*ch*2,true);
+  const chans=[];for(let c=0;c<ch;c++)chans.push(buffer.getChannelData(c));
+  let o=44;
+  for(let i=0;i<len;i++)for(let c=0;c<ch;c++){
+    out.setInt16(o,clamp(chans[c][i],-1,1)*32767,true);o+=2}
+  return new Blob([out.buffer],{type:"audio/wav"});
+}
+/* events: [{t(sec from first), item, pitchMul}] -> {blob, duration} trimmed */
+async function renderRecording(events){
+  const sr=44100;
+  let end=0;const prepared=[];
+  for(const ev of events){
+    const dur=await itemDuration(ev.item,ev.pitchMul||1);
+    const tail=Math.min(dur,4);
+    prepared.push({...ev,tail});
+    end=Math.max(end,ev.t+tail);
+  }
+  end+=.08;
+  const off=new OfflineAudioContext(2,Math.ceil(end*sr),sr);
+  for(const ev of prepared){
+    const item=ev.item,pitch=(ev.pitchMul||1)*Math.pow(2,(item.pitch||0)/12);
+    const vol=(item.volume??80)/100;
+    const g=off.createGain();g.gain.value=1;g.connect(off.destination);
+    const dur=await itemDuration(item,ev.pitchMul||1);
+    if(dur>4){g.gain.setValueAtTime(1,ev.t+3.6);
+      g.gain.linearRampToValueAtTime(0,ev.t+4)}
+    if(item.source==="builtin")synth(off,g,item.builtinId,ev.t,pitch,vol);
+    else if(item.blob){
+      const buf=await off.decodeAudioData(await item.blob.arrayBuffer());
+      const src=off.createBufferSource();src.buffer=buf;src.playbackRate.value=pitch;
+      const ig=off.createGain();ig.gain.value=vol;
+      src.connect(ig);ig.connect(g);src.start(ev.t);
+    }
+  }
+  const rendered=await off.startRendering();
+  return {blob:wavBlob(rendered),duration:end};
+}
+
+/* ===== data model ===== */
+const newBg=()=>({type:"builtin",builtinId:"animals",color:"#bfe6ff",fit:"cover",
+  focal:{x:.5,y:.5},blob:null,fileName:"",aspect:4/3});
+const newItem=(builtinId="pon")=>({source:"builtin",builtinId,blob:null,fileName:"",
+  volume:80,pitch:0});
+const newSpot=(name="あたらしい場所",x=.5,y=.5,builtinId="pon")=>({
+  id:uid(),name,shape:"circle",size:.22,marker:"faint",motion:"ripple",
+  pos:{common:{x,y},portrait:{x,y},landscape:{x,y}},
+  enabled:{portrait:true,landscape:true},
+  sounds:[newItem(builtinId)],
+  variation:{mode:"fixed",overlap:true}});
+const newAsobiba=(name="あたらしいあそびば")=>({
+  id:uid(),name,author:"",description:"",tags:[],licenseNote:"",
+  createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),
+  orientation:"both",imageMode:"auto",
+  backgrounds:{common:newBg(),portrait:newBg(),landscape:newBg()},
+  spots:[newSpot("まんなか",.5,.55,"pon")]});
+function seedSamples(){
+  const a=newAsobiba("どうぶつ");a.author="ぽんぽんおとば";
+  a.description="どうぶつをタッチすると鳴き声風の音が鳴ります。ねこ・いぬ・とりの3か所。";
+  a.tags=["どうぶつ"];a.backgrounds.common.builtinId="animals";
+  a.spots=[newSpot("ねこ",.394,.66,"cat"),newSpot("いぬ",.581,.675,"dog"),newSpot("とり",.631,.447,"bird")];
+  const b=newAsobiba("がっき");b.author="ぽんぽんおとば";
+  b.description="おんぷをタッチすると音が鳴ります。まんなかは順番に音が変わります。";
+  b.tags=["がっき"];b.backgrounds.common.builtinId="music";
+  const mid=newSpot("おんぷ",.544,.44,"pon");
+  mid.sounds=[newItem("pon"),newItem("pin"),newItem("marimba")];
+  mid.variation.mode="sequence";
+  b.spots=[newSpot("あか",.4,.56,"drum"),mid,newSpot("むらさき",.656,.66,"bell")];
+  const c=newAsobiba("のりもの");c.author="ぽんぽんおとば";
+  c.description="バスをタッチすると、押すたび音が高くなります。";
+  c.tags=["のりもの"];c.backgrounds.common.builtinId="vehicle";
+  const bus=newSpot("バス",.5,.55,"horn");bus.size=.34;bus.variation.mode="pitchup";
+  c.spots=[bus];
+  [a,b,c].forEach((x,i)=>{x.createdAt=new Date(Date.now()+i).toISOString()});
+  return [a,b,c];
+}
+let asobibas=[],recordings=[];
+const findAsobiba=id=>asobibas.find(a=>a.id===id);
+
+/* ===== stage / background rendering ===== */
+const objURLs=new WeakMap();
+function blobURL(blob){if(!objURLs.has(blob))objURLs.set(blob,URL.createObjectURL(blob));
+  return objURLs.get(blob)}
+function bgSlot(a,orient){
+  return (a.orientation==="both"&&a.imageMode==="per")?orient:"common";
+}
+function bgFor(a,orient){return a.backgrounds[bgSlot(a,orient)]}
+function bgHTML(bg){
+  if(bg.type==="color")return `<div class="bgimg" style="background:${esc(bg.color)}"></div>`;
+  const src=bg.type==="image"&&bg.blob?blobURL(bg.blob):bgDataURL(bg.builtinId||"animals");
+  const fit=bg.fit==="contain"?"contain":"cover";
+  const pos=`${(bg.focal?.x??.5)*100}% ${(bg.focal?.y??.5)*100}%`;
+  return `<img class="bgimg" src="${src}" alt="" draggable="false"
+    style="object-fit:${fit};object-position:${pos};background:#dceefb">`;
+}
+/* displayed image rect inside stage (for spot mapping in image coords) */
+function imageRect(bg,stageW,stageH){
+  if(bg.type==="color")return {x:0,y:0,w:stageW,h:stageH};
+  const aspect=bg.aspect||4/3,stageAspect=stageW/stageH;
+  let w,h;
+  if(bg.fit==="contain"){
+    if(aspect>stageAspect){w=stageW;h=stageW/aspect}else{h=stageH;w=stageH*aspect}
+  }else{
+    if(aspect>stageAspect){h=stageH;w=stageH*aspect}else{w=stageW;h=stageW/aspect}
+  }
+  const fx=bg.focal?.x??.5,fy=bg.focal?.y??.5;
+  return {x:(stageW-w)*fx,y:(stageH-h)*fy,w,h};
+}
+function spotPos(a,spot,orient){
+  if(a.orientation==="both"&&a.imageMode==="per")return spot.pos[orient]||spot.pos.common;
+  return spot.pos.common;
+}
+function spotScreenPos(a,spot,orient,stageW,stageH){
+  const bg=bgFor(a,orient),r=imageRect(bg,stageW,stageH),p=spotPos(a,spot,orient);
+  return {x:r.x+p.x*r.w,y:r.y+p.y*r.h,rect:r};
+}
+function spotMarkHTML(a,spot,orient,stageW,stageH,opts={}){
+  const {x,y}=spotScreenPos(a,spot,orient,stageW,stageH);
+  const d=spot.size*Math.min(stageW,stageH);
+  const marker=opts.editor?"clear":spot.marker;
+  const cls=["spotmark",spot.shape==="rect"?"rect":"",marker,
+    opts.selected?"selected":""].join(" ");
+  const num=opts.editor?`<div class="num">${opts.index+1}</div>`:"";
+  return `<div class="${cls}" data-spot="${spot.id}"
+    style="left:${x}px;top:${y}px;width:${d}px;height:${d}px">
+    <div class="ring"></div>${num}</div>`;
+}
+const orientOf=()=>innerWidth>=innerHeight?"landscape":"portrait";
+
+/* ===== modal helpers ===== */
+function openModal(html){$("#modalRoot").innerHTML=
+  `<div class="overlay"><div class="sheet">${html}</div></div>`;
+  return $("#modalRoot .sheet")}
+function closeModal(){$("#modalRoot").innerHTML=""}
+function alertModal(title,desc){const s=openModal(
+  `<h2>${esc(title)}</h2><p class="desc">${esc(desc)}</p>
+   <button class="btn block" id="mOk">OK</button>`);
+  s.querySelector("#mOk").onclick=closeModal}
+function confirmModal(title,desc,okLabel="OK"){return new Promise(res=>{
+  const s=openModal(`<h2>${esc(title)}</h2><p class="desc">${esc(desc)}</p>
+    <div class="btnrow"><button class="btn ghost" id="mNo">やめる</button>
+    <button class="btn" id="mYes">${esc(okLabel)}</button></div>`);
+  s.querySelector("#mNo").onclick=()=>{closeModal();res(false)};
+  s.querySelector("#mYes").onclick=()=>{closeModal();res(true)}})}
+
+/* ===== lock ===== */
+function requireLock(method,onOk){
+  if(method==="none"||!method){onOk();return}
+  if(method==="pin"&&!settings.pinHash){toast("PINが未設定なので、そのまま進みます");onOk();return}
+  if(method==="kuku"){
+    const issue=()=>{
+      const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8),ans=a*b;
+      const cands=new Set([ans]);
+      while(cands.size<9){const v=ans+(Math.floor(Math.random()*25)-12);
+        if(v>0&&v!==ans)cands.add(v)}
+      const list=[...cands].sort(()=>Math.random()-.5);
+      const s=openModal(`<h2>おうちの人にきいてね</h2>
+        <div class="kukuQ">${a} × ${b} = ?</div>
+        <div class="kukuGrid">${list.map(v=>`<button data-v="${v}">${v}</button>`).join("")}</div>
+        <p style="margin:18px 0 0"><button id="mCancel" style="color:var(--muted);font-size:16px">やめる</button></p>`);
+      s.querySelector("#mCancel").onclick=closeModal;
+      s.querySelectorAll(".kukuGrid button").forEach(btn=>btn.onclick=()=>{
+        if(+btn.dataset.v===ans){closeModal();onOk()}
+        else{s.classList.add("shake");setTimeout(issue,420)}});
+    };
+    issue();return;
+  }
+  // PIN
+  let pin="";
+  const draw=()=>{
+    const s=openModal(`<h2>PINを入れてね</h2>
+      <div class="pinDots">${"●".repeat(pin.length)||"　"}</div>
+      <div class="pinPad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(v=>
+        `<button data-v="${v}" ${v===""?"disabled style='visibility:hidden'":""}>${v}</button>`).join("")}</div>
+      <p style="margin:18px 0 0"><button id="mCancel" style="color:var(--muted);font-size:16px">やめる</button></p>`);
+    s.querySelector("#mCancel").onclick=closeModal;
+    s.querySelectorAll(".pinPad button").forEach(btn=>btn.onclick=()=>{
+      const v=btn.dataset.v;
+      if(v==="⌫")pin=pin.slice(0,-1);
+      else if(pin.length<8)pin+=v;
+      if(pin.length>=4&&pinHashOf(pin)===settings.pinHash){closeModal();onOk();return}
+      if(pin.length>=8){s.classList.add("shake");pin="";setTimeout(draw,420);return}
+      draw();
+    });
+  };
+  draw();
+}
+
+/* ===== info modal ===== */
+function infoModal(a){
+  const tags=(a.tags||[]).filter(Boolean);
+  const s=openModal(`<h2>${esc(a.name)}</h2>
+    ${a.author?`<p class="desc" style="margin-bottom:6px">作成者：${esc(a.author)}</p>`:""}
+    ${a.description?`<p class="desc">${esc(a.description)}</p>`:""}
+    ${tags.length?`<p>${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</p>`:""}
+    ${a.licenseNote?`<p class="desc">利用条件：${esc(a.licenseNote)}</p>`:""}
+    <p class="desc" style="font-size:13px">作成 ${fmtDate(a.createdAt)}／更新 ${fmtDate(a.updatedAt)}</p>
+    <button class="btn teal block" id="mClose">とじる</button>`);
+  s.querySelector("#mClose").onclick=closeModal;
+}
+
+/* ===== home ===== */
+let editMode=false;
+function orientLabel(a){return a.orientation==="portrait"?"縦専用":
+  a.orientation==="landscape"?"横専用":""}
+function renderHome(){
+  const orient=orientOf();
+  const cards=asobibas.map(a=>{
+    const bg=bgFor(a,orient);
+    return `<div class="card" data-id="${a.id}" role="button" tabindex="0"
+        aria-label="${esc(a.name)}">
+      <div class="thumb">${bgHTML(bg)}
+        ${orientLabel(a)?`<span class="orienttag">${orientLabel(a)}</span>`:""}
+      </div>
+      <div class="cname">${esc(a.name)}</div>
+      <div class="cauthor">${a.author?"作成者："+esc(a.author):""}</div>
+      ${editMode?`<button class="badge dl" data-act="export" aria-label="書き出す">${icon("download")}</button>
+        <button class="badge edit" data-act="edit" aria-label="編集する">${icon("pencil")}</button>`
+      :`<button class="badge info" data-act="info" aria-label="基本情報">${icon("info")}</button>`}
+    </div>`}).join("");
+  const blank=editMode?`<div>
+    <button class="blank" id="blankBtn">${icon("upload")}
+      <span class="btitle">ブランク</span>
+      <span class="bsub">押すとファイルから読み込む（.asobiba）</span>
+      <span class="newbtn" id="newBtn">＋ あたらしく作る</span>
+    </button></div>`:"";
+  $("#app").innerHTML=`<div class="screen">
+    <div class="topbar"><h1>ぽんぽんおとば</h1>
+      <button class="iconbtn ${editMode?"on":""}" id="editToggle" aria-label="編集モード">${icon("pencil")}</button>
+      <button class="iconbtn" id="settingsBtn" aria-label="設定">${icon("settings")}</button>
+    </div>
+    ${editMode?`<div class="banner">へんしゅうモード
+        <button id="editDone">おわる</button></div>`
+      :`<p class="sub">あそびばを えらんでね</p>`}
+    <div class="grid">${cards}${blank}</div>
+    ${asobibas.length===0&&!editMode?`<p class="sub">あそびばがまだありません。鉛筆ボタンから編集モードに入って作ってね。</p>`:""}
+  </div>`;
+  $("#editToggle").onclick=()=>{
+    if(editMode){editMode=false;renderHome()}
+    else requireLock(settings.editLock,()=>{editMode=true;renderHome()})};
+  const done=$("#editDone");if(done)done.onclick=()=>{editMode=false;renderHome()};
+  $("#settingsBtn").onclick=()=>{
+    if(settings.editLock!=="none")requireLock(settings.editLock,renderSettings);
+    else renderSettings()};
+  document.querySelectorAll(".card").forEach(card=>{
+    const a=findAsobiba(card.dataset.id);
+    card.onclick=e=>{
+      const act=e.target.closest("[data-act]")?.dataset.act;
+      if(act==="info"){infoModal(a);return}
+      if(act==="edit"){openEditor(a.id);return}
+      if(act==="export"){exportModal(a);return}
+      openPlay(a.id);
+    };
+  });
+  const blankBtn=$("#blankBtn");
+  if(blankBtn)blankBtn.onclick=e=>{
+    if(e.target.id==="newBtn"){newAsobibaModal();return}
+    importFlow();
+  };
+}
+
+/* ===== settings ===== */
+function segHTML(name,options,value){
+  return `<div class="seg" data-seg="${name}">${options.map(([v,label])=>
+    `<button data-v="${v}" class="${v===value?"on":""}">${label}</button>`).join("")}</div>`;
+}
+function bindSeg(root,name,fn){root.querySelectorAll(`[data-seg="${name}"] button`)
+  .forEach(b=>b.onclick=()=>{fn(b.dataset.v);
+    b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))})}
+function renderSettings(){
+  $("#app").innerHTML=`<div class="screen">
+    <div class="topbar">
+      <button class="iconbtn" id="backBtn" aria-label="戻る">${icon("back")}</button>
+      <h1>設定</h1></div>
+    <div class="panel"><h2>ホームへ戻るときのロック</h2>
+      ${segHTML("homeLock",[["none","なし"],["kuku","九九"],["pin","PIN"]],settings.homeLock)}</div>
+    <div class="panel"><h2>編集モードのロック</h2>
+      ${segHTML("editLock",[["none","なし"],["kuku","九九"],["pin","PIN"]],settings.editLock)}
+      <p class="sub" style="margin:12px 0 0">設定画面も編集モードのロック対象です。</p></div>
+    <div class="panel"><h2>PIN</h2>
+      <div class="field"><label>${settings.pinHash?"PINは設定済み。変更する場合は新しいPIN（4〜8桁）":"PIN（4〜8桁の数字）"}</label>
+      <input type="number" inputmode="numeric" id="pinInput" placeholder="●●●●"></div>
+      <button class="btn blue" id="pinSave">PINを保存する</button></div>
+    <div class="panel"><h2>録音</h2>
+      <div class="field"><label>録音中の表示</label>
+      ${segHTML("recDisplay",[["normal","ふつう"],["mini","小さく"]],settings.recDisplay)}</div>
+      <div class="field"><label>押されなかったら止まるまで</label>
+      ${segHTML("recIdleSec",[["3","3秒"],["5","5秒"],["10","10秒"]],String(settings.recIdleSec))}</div>
+    </div>
+    <div class="panel"><h2>バージョン情報</h2>
+      <p class="sub">ぽんぽんおとば v0.1.0<br>
+      アイコン：Tabler Icons（MITライセンス）<br>
+      データはこの端末の中だけに保存されます。</p></div>
+  </div>`;
+  $("#backBtn").onclick=renderHome;
+  bindSeg(document,"homeLock",v=>{settings.homeLock=v;saveSettings()});
+  bindSeg(document,"editLock",v=>{settings.editLock=v;saveSettings()});
+  bindSeg(document,"recDisplay",v=>{settings.recDisplay=v;saveSettings()});
+  bindSeg(document,"recIdleSec",v=>{settings.recIdleSec=+v;saveSettings()});
+  $("#pinSave").onclick=()=>{
+    const pin=$("#pinInput").value.trim();
+    if(!/^\d{4,8}$/.test(pin)){alertModal("PINを確認してね","4〜8桁の数字で入れてください。");return}
+    settings.pinHash=pinHashOf(pin);saveSettings();toast("PINを保存しました");renderSettings()};
+}
+
+/* ===== play (あそびば) ===== */
+let play=null; // {a, runtime:Map, rec:null}
+function openPlay(id){
+  const a=findAsobiba(id);if(!a)return;
+  play={a,runtime:new Map(),rec:null};
+  renderPlay();
+}
+function stageSize(a){
+  const vw=innerWidth,vh=innerHeight;
+  if(a.orientation!=="both"&&vw>=1024){
+    const ar=a.orientation==="portrait"?9/16:16/9;
+    let w=vw,h=w/ar;if(h>vh){h=vh;w=h*ar}
+    return {w,h,frame:true};
+  }
+  return {w:vw,h:vh,frame:false};
+}
+function renderPlay(){
+  const a=play.a,orient=orientOf(),{w,h}=stageSize(a);
+  const mismatch=a.orientation!=="both"&&a.orientation!==orient&&innerWidth<1024;
+  const spots=a.spots.filter(s=>s.enabled[orient]!==false)
+    .map(s=>spotMarkHTML(a,s,orient,w,h)).join("");
+  $("#app").innerHTML=`<div id="stageWrap">
+    <div id="stage" style="width:${w}px;height:${h}px">
+      ${bgHTML(bgFor(a,orient))}${spots}
+      <div id="playTitle">${esc(a.name)}</div>
+      <button class="playbtn" id="homeBtn" style="left:16px;top:16px" aria-label="ホームへ戻る">${icon("home")}</button>
+      <button class="playbtn" id="recBtn" style="right:16px;top:16px" aria-label="ろくおん">
+        <span class="recdot"></span></button>
+      <button class="playbtn" id="infoBtn" style="left:16px;bottom:16px" aria-label="基本情報">${icon("info")}</button>
+      <button class="playbtn" id="listBtn" style="right:16px;bottom:16px" aria-label="ろくおん一覧">${icon("music")}</button>
+      ${mismatch?`<div class="rotatePrompt">${icon("rotate")}
+        <div class="big">${a.orientation==="landscape"?"よこにしてね":"たてにしてね"}</div>
+        <div>このあそびばは${a.orientation==="landscape"?"横":"縦"}向き専用だよ</div></div>`:""}
+      <div id="recUI"></div>
+    </div></div>`;
+  setTimeout(()=>{const t=$("#playTitle");if(t)t.style.opacity="0"},2600);
+  $("#homeBtn").onclick=()=>{
+    if(play.rec){stopRecording();return}
+    requireLock(settings.homeLock,()=>{play=null;renderHome()})};
+  $("#infoBtn").onclick=()=>infoModal(a);
+  $("#listBtn").onclick=()=>{if(!play.rec)renderRecordings(a.id)};
+  $("#recBtn").onclick=()=>{if(play.rec)stopRecording();else if(!mismatch)startRecording()};
+  const stage=$("#stage");
+  stage.addEventListener("pointerdown",e=>{
+    if(mismatch)return;
+    if(e.target.closest("button")||e.target.closest(".overlay"))return;
+    const rect=stage.getBoundingClientRect();
+    handleTap(e.clientX-rect.left,e.clientY-rect.top,w,h,orient);
+  });
+}
+function pickSound(a,spot,relY){
+  let rt=play.runtime.get(spot.id);
+  if(!rt){rt={seq:0,pitchStep:0,last:-1};play.runtime.set(spot.id,rt)}
+  const mode=spot.variation.mode;let idx=0,pitchMul=1;
+  if(mode==="sequence"){idx=rt.seq%spot.sounds.length;rt.seq++}
+  else if(mode==="random"){
+    if(spot.sounds.length>1){do{idx=Math.floor(Math.random()*spot.sounds.length)}
+      while(idx===rt.last)}else idx=0;
+    rt.last=idx;
+  }
+  else if(mode==="pitchup"){pitchMul=Math.pow(2,rt.pitchStep/12);
+    rt.pitchStep=(rt.pitchStep+2)%16}
+  else if(mode==="position"){pitchMul=Math.pow(2,(0.5-relY)*12/12)}
+  return {item:spot.sounds[idx]||spot.sounds[0],pitchMul};
+}
+async function handleTap(x,y,w,h,orient){
+  const a=play.a;let best=null,bestD=1e9;
+  for(const spot of a.spots){
+    if(spot.enabled[orient]===false)continue;
+    const p=spotScreenPos(a,spot,orient,w,h);
+    const d=spot.size*Math.min(w,h),dx=x-p.x,dy=y-p.y;
+    const inside=spot.shape==="rect"
+      ?Math.abs(dx)<=d/2&&Math.abs(dy)<=d/2
+      :dx*dx+dy*dy<=(d/2)*(d/2);
+    if(inside){const dist=dx*dx+dy*dy;if(dist<bestD){bestD=dist;best={spot,p,d,dy}}}
+  }
+  const stage=$("#stage");
+  const rip=document.createElement("div");rip.className="ripple";
+  rip.style.left=x+"px";rip.style.top=y+"px";stage.appendChild(rip);
+  setTimeout(()=>rip.remove(),750);
+  if(!best)return;
+  const {spot,d,dy}=best;
+  const mark=stage.querySelector(`[data-spot="${spot.id}"]`);
+  if(mark){const cls=spot.motion==="wiggle"?"wiggle":spot.motion==="grow"?"grow":"pulse";
+    mark.classList.remove(cls);void mark.offsetWidth;mark.classList.add(cls)}
+  const note=document.createElement("div");note.className="note-float";
+  note.textContent="♪";note.style.left=(x+18)+"px";note.style.top=(y-30)+"px";
+  note.style.fontSize="34px";stage.appendChild(note);setTimeout(()=>note.remove(),1150);
+  const relY=clamp(dy/d+.5,0,1);
+  const {item,pitchMul}=pickSound(a,spot,relY);
+  if(play.rec){
+    const now=performance.now();
+    if(play.rec.events.length===0)play.rec.firstTap=now;
+    play.rec.events.push({t:(now-play.rec.firstTap)/1000,spotId:spot.id,
+      item:structuredClone(item),pitchMul});
+    play.rec.lastTap=now;
+  }
+  await playItem(item,pitchMul,spot.variation.overlap);
+}
+/* recording */
+function startRecording(){
+  play.rec={events:[],started:performance.now(),firstTap:0,lastTap:performance.now(),timer:null};
+  $("#recBtn").style.display="none";
+  const ui=$("#recUI");
+  if(settings.recDisplay==="mini"){
+    ui.innerHTML=`<div id="recMiniBar" style="width:100%"></div>
+      <button id="recMini" aria-label="ろくおんを止める"><span class="dot"></span><span class="sq"></span></button>`;
+    $("#recMini").onclick=stopRecording;
+  }else{
+    ui.innerHTML=`<div id="recBanner"><div class="row"><span class="dot"></span>
+      <span>ろくおんちゅう <span id="recTime">0:00</span></span>
+      <button id="recStop" aria-label="止める"><span class="sq"></span></button></div>
+      <div id="recIdle"></div><div id="recBar"><div id="recBarFill" style="width:100%"></div></div></div>`;
+    $("#recStop").onclick=stopRecording;
+  }
+  play.rec.timer=setInterval(()=>{
+    if(!play||!play.rec)return;
+    const now=performance.now(),idle=(now-play.rec.lastTap)/1000;
+    const limit=settings.recIdleSec;
+    if(play.rec.events.length>0&&idle>=limit){stopRecording();return}
+    if(play.rec.events.length===0&&idle>=limit*2){stopRecording();return}
+    const remain=clamp(1-idle/limit,0,1);
+    const bar=$("#recBarFill");if(bar)bar.style.width=(remain*100)+"%";
+    const mini=$("#recMiniBar");if(mini)mini.style.width=(remain*100)+"%";
+    const t=$("#recTime");
+    if(t)t.textContent=fmtDur((now-(play.rec.firstTap||play.rec.started))/1000);
+    const idleEl=$("#recIdle");
+    if(idleEl)idleEl.textContent=play.rec.events.length===0
+      ?"あそびばをタッチしてね"
+      :`おさないと あと${Math.ceil(limit-idle)}びょうで おわる`;
+  },200);
+}
+function stopRecording(){
+  if(!play||!play.rec)return;
+  clearInterval(play.rec.timer);
+  const events=play.rec.events;play.rec=null;
+  const btn=$("#recBtn");if(btn)btn.style.display="";
+  const ui=$("#recUI");if(ui)ui.innerHTML="";
+  if(events.length===0){toast("ろくおんを取り消しました");return}
+  saveRecordingModal(play.a,events);
+}
+function saveRecordingModal(a,events){
+  const now=new Date();
+  const defName=`${a.name} ${now.getMonth()+1}月${now.getDate()}日 ${now.getHours()}:${String(now.getMinutes()).padStart(2,"0")}`;
+  const lastT=events[events.length-1].t;
+  const ticks=events.map(ev=>`<div class="tick" style="left:${lastT?ev.t/lastT*100:0}%;
+    background:var(--coral)"></div>`).join("");
+  const s=openModal(`<h2>ろくおんできたよ</h2>
+    <div class="timeline"><div class="line"></div>${ticks}</div>
+    <p class="desc">最初と最後の無音はカット済み</p>
+    <div class="field"><label>なまえ</label>
+      <input type="text" id="recName" value="${esc(defName)}"></div>
+    <div class="btnrow">
+      <button class="btn teal" id="recPreview">▶ きく</button>
+      <button class="btn" id="recSave">ほぞん</button></div>
+    <p style="margin:16px 0 0"><button id="recDiscard" style="color:var(--muted);font-size:16px">すてる</button></p>`);
+  s.querySelector("#recDiscard").onclick=closeModal;
+  s.querySelector("#recPreview").onclick=async()=>{
+    for(const ev of events){
+      setTimeout(()=>playItem(ev.item,ev.pitchMul||1,true),ev.t*1000)}
+  };
+  s.querySelector("#recSave").onclick=async e=>{
+    e.target.disabled=true;e.target.textContent="作っています…";
+    try{
+      const {blob,duration}=await renderRecording(events);
+      const rec={id:uid(),asobibaId:a.id,
+        name:s.querySelector("#recName").value.trim()||defName,
+        createdAt:new Date().toISOString(),events,wavBlob:blob,duration};
+      await dbPut("recordings",rec);recordings.push(rec);
+      closeModal();toast("ろくおんを保存しました");
+    }catch(err){alertModal("保存できませんでした",String(err.message||err))}
+  };
+}
+/* recordings list */
+let recAudio=null,recHighlightTimer=null;
+function renderRecordings(asobibaId){
+  const a=findAsobiba(asobibaId);
+  const list=recordings.filter(r=>r.asobibaId===asobibaId)
+    .sort((x,y)=>y.createdAt.localeCompare(x.createdAt));
+  const orient=orientOf();
+  $("#app").innerHTML=`<div class="screen">
+    <div class="topbar">
+      <button class="iconbtn" id="backBtn" aria-label="戻る">${icon("back")}</button>
+      <h1>ろくおん</h1></div>
+    <p class="sub">${esc(a.name)} で ほぞんしたもの</p>
+    <div id="recStage" style="position:relative;border-radius:20px;overflow:hidden;
+      aspect-ratio:${orient==="landscape"?"16/9":"4/3"};margin-bottom:16px;background:#bfe6ff"></div>
+    ${list.length===0?`<p class="sub">まだ録音がありません。あそびばの赤丸から録音してね。</p>`:""}
+    ${list.map(r=>`<div class="recitem" data-id="${r.id}">
+      <button class="smallbtn play" data-act="play" aria-label="再生">${icon("play")}</button>
+      <div class="meta"><div class="rname">${esc(r.name)}</div>
+        <div class="rsub">${fmtDur(r.duration)}・${fmtDate(r.createdAt)}</div></div>
+      <button class="smallbtn" data-act="dl" aria-label="WAVを書き出す">${icon("download")}</button>
+      <button class="smallbtn" data-act="del" aria-label="削除">${icon("trash")}</button>
+    </div>`).join("")}
+  </div>`;
+  const stage=$("#recStage");
+  const drawStage=highlightId=>{
+    const w=stage.clientWidth,h=stage.clientHeight;
+    stage.innerHTML=bgHTML(bgFor(a,orient))+a.spots
+      .filter(s=>s.enabled[orient]!==false)
+      .map((s,i)=>spotMarkHTML(a,s,orient,w,h,{editor:true,index:i,
+        selected:s.id===highlightId})).join("");
+  };
+  requestAnimationFrame(()=>drawStage(null));
+  $("#backBtn").onclick=()=>{stopRecPlayback();openPlay(asobibaId)};
+  document.querySelectorAll(".recitem").forEach(el=>{
+    const rec=list.find(r=>r.id===el.dataset.id);
+    el.querySelector('[data-act="play"]').onclick=()=>{
+      stopRecPlayback();
+      recAudio=new Audio(blobURL(rec.wavBlob));
+      const started=performance.now();
+      recAudio.play();
+      recHighlightTimer=setInterval(()=>{
+        const t=(performance.now()-started)/1000;
+        const ev=[...rec.events].reverse().find(e=>e.t<=t&&t-e.t<.45);
+        drawStage(ev?ev.spotId:null);
+        if(t>rec.duration+.3)stopRecPlayback();
+      },90);
+      recAudio.onended=()=>stopRecPlayback();
+    };
+    el.querySelector('[data-act="dl"]').onclick=async()=>{
+      downloadBlob(rec.wavBlob,rec.name+".wav");
+      toast("WAVの書き出しを試みました。出ない場合は共有を使ってね")};
+    el.querySelector('[data-act="del"]').onclick=async()=>{
+      if(await confirmModal("録音を削除しますか？",rec.name,"削除する")){
+        await dbDel("recordings",rec.id);
+        recordings=recordings.filter(r=>r.id!==rec.id);
+        renderRecordings(asobibaId)}};
+  });
+  function stopRecPlayback(){
+    if(recAudio){recAudio.pause();recAudio=null}
+    clearInterval(recHighlightTimer);
+    if(document.body.contains(stage))drawStage(null);
+  }
+}
+addEventListener("resize",()=>{
+  if(play&&$("#stage")){const rec=play.rec;renderPlay();
+    if(rec){play.rec=rec;$("#recBtn").style.display="none";
+      startRecordingUIOnly()}}
+});
+function startRecordingUIOnly(){
+  const rec=play.rec;clearInterval(rec.timer);play.rec=null;
+  const events=rec.events,started=rec.started,firstTap=rec.firstTap,lastTap=rec.lastTap;
+  startRecording();
+  play.rec.events=events;play.rec.started=started;
+  play.rec.firstTap=firstTap;play.rec.lastTap=lastTap;
+}
+
+/* ===== editor ===== */
+let ed=null; // {draft, tab, orient, spotId, soundIdx, isNew}
+function openEditor(id){
+  const a=findAsobiba(id);if(!a)return;
+  ed={draft:structuredClone(a),tab:"basic",
+    orient:a.orientation==="landscape"?"landscape":"portrait",
+    spotId:a.spots[0]?.id,soundIdx:0,isNew:false};
+  renderEditor();
+}
+function edSpot(){return ed.draft.spots.find(s=>s.id===ed.spotId)||ed.draft.spots[0]}
+function previewDims(){
+  const boxW=Math.min(innerWidth-56,760);
+  if(ed.orient==="landscape"){const w=boxW;return {w,h:Math.round(w*9/16)}}
+  const h=Math.min(470,innerHeight*.46);return {w:Math.round(h*9/16),h:Math.round(h)};
+}
+function renderEditor(){
+  const a=ed.draft,{w,h}=previewDims();
+  const spots=a.spots.map((s,i)=>spotMarkHTML(a,s,ed.orient,w,h,
+    {editor:true,index:i,selected:s.id===ed.spotId})).join("");
+  const tabs=[["basic","基本"],["bg","背景"],["spot","場所"],["sound","音"],["variation","変わり方"]];
+  $("#app").innerHTML=`<div class="screen">
+    <div class="topbar">
+      <button class="iconbtn" id="edBack" aria-label="戻る">${icon("back")}</button>
+      <h1>${esc(a.name)}</h1>
+      <button class="btn teal" id="edTry" style="padding:12px 20px">${icon("play")} ためす</button>
+    </div>
+    <div class="editor">
+      <div class="left">
+        ${a.orientation==="both"?`<div style="max-width:340px;margin:0 auto 10px">
+          ${segHTML("edOrient",[["portrait","縦向き"],["landscape","横向き"]],ed.orient)}</div>`:""}
+        <div id="previewBox"><div id="previewStage" style="width:${w}px;height:${h}px">
+          ${bgHTML(bgFor(a,ed.orient))}${spots}</div></div>
+        <p class="sub" style="text-align:center;margin-top:8px">
+          印をドラッグして場所を決める${ed.tab==="bg"?"／背景をドラッグで中心を決める":""}</p>
+      </div>
+      <div class="right">
+        <div class="tabs">${tabs.map(([id,label])=>
+          `<button data-tab="${id}" class="${ed.tab===id?"on":""}">${label}</button>`).join("")}</div>
+        <div id="edPanel"></div>
+        <button class="btn block" id="edSave">保存する</button>
+      </div>
+    </div></div>`;
+  $("#edBack").onclick=async()=>{
+    if(await confirmModal("編集をやめますか？","保存していない変更は消えます。","やめる")){
+      ed=null;renderHome()}};
+  $("#edTry").onclick=async()=>{await saveDraft();const id=a.id;ed=null;openPlay(id)};
+  $("#edSave").onclick=async()=>{await saveDraft();toast("保存しました");renderEditor()};
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+    ed.tab=b.dataset.tab;renderEditor()});
+  bindSeg(document,"edOrient",v=>{ed.orient=v;renderEditor()});
+  bindPreviewDrag(w,h);
+  renderEdPanel();
+}
+async function saveDraft(){
+  const a=ed.draft;a.updatedAt=new Date().toISOString();
+  await dbPut("asobiba",a);
+  const i=asobibas.findIndex(x=>x.id===a.id);
+  if(i>=0)asobibas[i]=structuredClone(a);else asobibas.push(structuredClone(a));
+}
+function bindPreviewDrag(w,h){
+  const stage=$("#previewStage");if(!stage)return;
+  let dragSpot=null,dragBg=null;
+  stage.addEventListener("pointerdown",e=>{
+    const rect=stage.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;
+    const a=ed.draft;let best=null,bestD=1e9;
+    for(const spot of a.spots){
+      const p=spotScreenPos(a,spot,ed.orient,w,h);
+      const d=Math.max(spot.size*Math.min(w,h),56);
+      const dist=(x-p.x)**2+(y-p.y)**2;
+      if(dist<=(d/2)**2&&dist<bestD){bestD=dist;best=spot}
+    }
+    if(best){dragSpot=best;ed.spotId=best.id;ed.soundIdx=0;
+      stage.setPointerCapture(e.pointerId);renderEditorKeepDrag(w,h);return}
+    if(ed.tab==="bg"){dragBg={x,y,focal:{...bgFor(a,ed.orient).focal}};
+      stage.setPointerCapture(e.pointerId)}
+  });
+  stage.addEventListener("pointermove",e=>{
+    const rect=stage.getBoundingClientRect();
+    const x=e.clientX-rect.left,y=e.clientY-rect.top,a=ed.draft;
+    if(dragSpot){
+      const bg=bgFor(a,ed.orient),r=imageRect(bg,w,h);
+      const pos=spotPos(a,dragSpot,ed.orient);
+      pos.x=clamp((x-r.x)/r.w,0,1);pos.y=clamp((y-r.y)/r.h,0,1);
+      const mark=stage.querySelector(`[data-spot="${dragSpot.id}"]`);
+      if(mark){const p=spotScreenPos(a,dragSpot,ed.orient,w,h);
+        mark.style.left=p.x+"px";mark.style.top=p.y+"px"}
+    }else if(dragBg){
+      const bg=bgFor(a,ed.orient);
+      bg.focal.x=clamp(dragBg.focal.x-(x-dragBg.x)/w,0,1);
+      bg.focal.y=clamp(dragBg.focal.y-(y-dragBg.y)/h,0,1);
+      const img=stage.querySelector(".bgimg");
+      if(img)img.style.objectPosition=`${bg.focal.x*100}% ${bg.focal.y*100}%`;
+    }
+  });
+  const end=()=>{if(dragSpot||dragBg){dragSpot=null;dragBg=null;renderEditor()}};
+  stage.addEventListener("pointerup",end);
+  stage.addEventListener("pointercancel",end);
+}
+function renderEditorKeepDrag(w,h){
+  /* selection changed: update marks + panel without rebuilding stage (keeps capture) */
+  const a=ed.draft;
+  document.querySelectorAll("#previewStage .spotmark").forEach(m=>{
+    m.classList.toggle("selected",m.dataset.spot===ed.spotId)});
+  renderEdPanel();
+}
+function fieldHTML(label,id,value,opts={}){
+  if(opts.textarea)return `<div class="field"><label>${label}</label>
+    <textarea id="${id}" placeholder="${esc(opts.placeholder||"")}">${esc(value)}</textarea></div>`;
+  return `<div class="field"><label>${label}</label>
+    <input type="text" id="${id}" value="${esc(value)}" placeholder="${esc(opts.placeholder||"")}"></div>`;
+}
+function renderEdPanel(){
+  const a=ed.draft,panel=$("#edPanel");if(!panel)return;
+  const spot=edSpot();
+  if(ed.tab==="basic"){
+    panel.innerHTML=`<div class="panel">
+      ${fieldHTML("あそびばの名前","fName",a.name)}
+      ${fieldHTML("作成者","fAuthor",a.author,{placeholder:"名前やニックネーム"})}
+      ${fieldHTML("概要","fDesc",a.description,{textarea:true,placeholder:"どんなあそびばか書いてね"})}
+      ${fieldHTML("タグ（任意・読点やカンマで区切る）","fTags",(a.tags||[]).join("、"))}
+      ${fieldHTML("利用条件メモ（任意）","fLicense",a.licenseNote,{placeholder:"自由に使ってOK、など"})}
+      <div class="field"><label>使える向き</label>
+        ${segHTML("orientation",[["portrait","縦専用"],["landscape","横専用"],["both","縦横両方"]],a.orientation)}</div>
+      <div class="field"><label>縦横の画像</label>
+        ${segHTML("imageMode",[["auto","自動"],["per","縦横それぞれ"]],a.imageMode)}
+        ${a.orientation!=="both"?`<p class="sub" style="margin:8px 0 0">縦横両方のときに選べます。</p>`:""}</div>
+      <p class="sub">作成 ${fmtDate(a.createdAt)}／更新 ${fmtDate(a.updatedAt)}</p>
+      <button class="btn ghost block" id="edDelete" style="color:var(--red)">
+        ${icon("trash")} このあそびばを削除する</button>
+    </div>`;
+    const bind=(id,fn)=>{const el=panel.querySelector("#"+id);
+      el.oninput=()=>fn(el.value)};
+    bind("fName",v=>a.name=v);bind("fAuthor",v=>a.author=v);
+    bind("fDesc",v=>a.description=v);
+    bind("fTags",v=>a.tags=v.split(/[、,]/).map(s=>s.trim()).filter(Boolean));
+    bind("fLicense",v=>a.licenseNote=v);
+    bindSeg(panel,"orientation",v=>{a.orientation=v;
+      if(v!=="both")ed.orient=v;renderEditor()});
+    bindSeg(panel,"imageMode",v=>{a.imageMode=v;renderEditor()});
+    panel.querySelector("#edDelete").onclick=async()=>{
+      if(await confirmModal("削除しますか？",`「${a.name}」と、その録音を削除します。`,"削除する")){
+        await dbDel("asobiba",a.id);
+        for(const r of recordings.filter(r=>r.asobibaId===a.id))await dbDel("recordings",r.id);
+        recordings=recordings.filter(r=>r.asobibaId!==a.id);
+        asobibas=asobibas.filter(x=>x.id!==a.id);
+        ed=null;editMode=true;renderHome();toast("削除しました")}};
+    return;
+  }
+  if(ed.tab==="bg"){
+    const slot=bgSlot(a,ed.orient),bg=a.backgrounds[slot];
+    const slotLabel=slot==="common"?"":(ed.orient==="portrait"?"（縦向き用）":"（横向き用）");
+    /* outside-spot warning for both orientations */
+    let warn="";
+    if(a.orientation==="both"){
+      const bad=[];
+      for(const o of ["portrait","landscape"]){
+        const W=o==="portrait"?390:844,H=o==="portrait"?844:390;
+        for(const s of a.spots){
+          if(s.enabled[o]===false)continue;
+          const p=spotScreenPos(a,s,o,W,H);
+          if(p.x<0||p.x>W||p.y<0||p.y>H)bad.push(`${o==="portrait"?"縦":"横"}向きで「${s.name}」`);
+        }
+      }
+      if(bad.length)warn=`<div class="warn">画面の外に出る場所があります：${esc(bad.join("、"))}。中心の位置か場所を調整してね。</div>`;
+    }
+    panel.innerHTML=`<div class="panel"><h2>背景${slotLabel}</h2>${warn}
+      <div class="field"><label>背景の種類</label>
+      ${segHTML("bgType",[["builtin","内蔵"],["image","画像"],["color","色だけ"]],bg.type)}</div>
+      ${bg.type==="builtin"?`<div class="thumbgrid">${BUILTIN_BGS.map(([id,label])=>
+        `<button data-bg="${id}" class="${bg.builtinId===id?"on":""}" aria-label="${label}">
+          <img src="${bgDataURL(id)}" alt="${label}"></button>`).join("")}</div>`:""}
+      ${bg.type==="image"?`<div class="field"><label>${bg.fileName?"今の画像："+esc(bg.fileName):"画像ファイルを選んでね"}</label>
+        <button class="btn blue block" id="bgPick">${icon("photo" in ICONS?"photo":"upload")} 画像を選ぶ</button></div>`:""}
+      ${bg.type==="color"?`<div class="colorgrid">${["#bfe6ff","#ffe6f0","#fff0cd","#cdf0d7","#263238","#ffffff"]
+        .map(c=>`<button data-color="${c}" class="${bg.color===c?"on":""}"
+          style="background:${c}" aria-label="${c}"></button>`).join("")}</div>`:""}
+      ${bg.type!=="color"?`<div class="field" style="margin-top:16px"><label>画面への合わせ方</label>
+        ${segHTML("bgFit",[["cover","切り抜き"],["contain","全体"]],bg.fit)}
+        <p class="sub" style="margin:8px 0 0">切り抜きの中心は、プレビューの背景をドラッグして決められます。</p></div>`:""}
+    </div>`;
+    bindSeg(panel,"bgType",v=>{bg.type=v;renderEditor()});
+    bindSeg(panel,"bgFit",v=>{bg.fit=v;renderEditor()});
+    panel.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{
+      bg.builtinId=b.dataset.bg;bg.aspect=4/3;renderEditor()});
+    panel.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{
+      bg.color=b.dataset.color;renderEditor()});
+    const pick=panel.querySelector("#bgPick");
+    if(pick)pick.onclick=async()=>{
+      const f=await pickFile("image/*");if(!f)return;
+      bg.blob=f;bg.fileName=f.name;
+      const url=URL.createObjectURL(f);
+      const img=new Image();
+      img.onload=()=>{bg.aspect=img.naturalWidth/img.naturalHeight;
+        URL.revokeObjectURL(url);renderEditor()};
+      img.src=url;
+    };
+    return;
+  }
+  if(!spot){panel.innerHTML=`<div class="panel"><p class="sub">場所がありません。</p>
+    <button class="btn teal block" id="addSpot0">＋ 場所を追加</button></div>`;
+    panel.querySelector("#addSpot0").onclick=addSpot;return}
+  if(ed.tab==="spot"){
+    panel.innerHTML=`<div class="panel">
+      <div class="chiprow">${a.spots.map((s,i)=>
+        `<button class="chip ${s.id===spot.id?"on":""}" data-spotchip="${s.id}">${i+1}. ${esc(s.name)}</button>`).join("")}
+        <button class="chip" id="addSpot">＋ 追加</button></div>
+      ${fieldHTML("場所の名前","fSpotName",spot.name)}
+      <div class="field"><label>形</label>
+        ${segHTML("shape",[["circle","まる"],["rect","しかく"]],spot.shape)}</div>
+      <div class="field"><label>大きさ</label>
+        <div class="sliderrow"><input type="range" id="fSize" min="8" max="42"
+          value="${Math.round(spot.size*100)}">
+          <span class="val">${Math.round(spot.size*100)}</span></div></div>
+      <div class="field"><label>あそびばでの印</label>
+        ${segHTML("marker",[["none","見えない"],["faint","うっすら"],["clear","はっきり"]],spot.marker)}</div>
+      <div class="field"><label>押したときの動き</label>
+        ${segHTML("motion",[["ripple","波紋"],["grow","大きくなる"],["wiggle","ゆれる"]],spot.motion)}</div>
+      ${a.orientation==="both"&&a.imageMode==="per"?`
+      <div class="listrow"><span style="flex:1">縦向きで使う</span>
+        <button class="toggle ${spot.enabled.portrait?"on":""}" id="enP" aria-label="縦向きで使う"></button></div>
+      <div class="listrow"><span style="flex:1">横向きで使う</span>
+        <button class="toggle ${spot.enabled.landscape?"on":""}" id="enL" aria-label="横向きで使う"></button></div>
+      <button class="btn ghost block" id="copyPos" style="margin-top:12px">
+        ${ed.orient==="portrait"?"縦の配置を横へコピー":"横の配置を縦へコピー"}</button>`:""}
+      <button class="btn ghost block" id="delSpot" style="color:var(--red);margin-top:14px">
+        ${icon("trash")} この場所を削除する</button>
+    </div>`;
+    panel.querySelectorAll("[data-spotchip]").forEach(b=>b.onclick=()=>{
+      ed.spotId=b.dataset.spotchip;ed.soundIdx=0;renderEditor()});
+    panel.querySelector("#addSpot").onclick=addSpot;
+    panel.querySelector("#fSpotName").oninput=e=>{spot.name=e.target.value};
+    bindSeg(panel,"shape",v=>{spot.shape=v;renderEditor()});
+    bindSeg(panel,"marker",v=>{spot.marker=v});
+    bindSeg(panel,"motion",v=>{spot.motion=v});
+    const size=panel.querySelector("#fSize");
+    size.oninput=()=>{spot.size=size.value/100;
+      size.nextElementSibling.textContent=size.value;
+      const mark=document.querySelector(`#previewStage [data-spot="${spot.id}"]`);
+      if(mark){const {w,h}=previewDims();const d=spot.size*Math.min(w,h);
+        mark.style.width=d+"px";mark.style.height=d+"px"}};
+    const enP=panel.querySelector("#enP"),enL=panel.querySelector("#enL");
+    if(enP)enP.onclick=()=>{spot.enabled.portrait=!spot.enabled.portrait;renderEdPanel()};
+    if(enL)enL.onclick=()=>{spot.enabled.landscape=!spot.enabled.landscape;renderEdPanel()};
+    const copy=panel.querySelector("#copyPos");
+    if(copy)copy.onclick=()=>{
+      const from=ed.orient,to=from==="portrait"?"landscape":"portrait";
+      for(const s of a.spots)s.pos[to]={...s.pos[from]};
+      toast("配置をコピーしました")};
+    panel.querySelector("#delSpot").onclick=async()=>{
+      if(await confirmModal("場所を削除しますか？",spot.name,"削除する")){
+        a.spots=a.spots.filter(s=>s.id!==spot.id);
+        ed.spotId=a.spots[0]?.id;renderEditor()}};
+    return;
+  }
+  if(ed.tab==="sound"){
+    ed.soundIdx=clamp(ed.soundIdx,0,spot.sounds.length-1);
+    const item=spot.sounds[ed.soundIdx];
+    panel.innerHTML=`<div class="panel">
+      <div class="chiprow">${spot.sounds.map((s,i)=>
+        `<button class="chip ${i===ed.soundIdx?"on":""}" data-sndchip="${i}">${i+1}. ${esc(itemLabel(s))}</button>`).join("")}
+        <button class="chip" id="addSnd">＋ 音を追加</button></div>
+      <div class="field"><label>音の種類</label>
+        ${segHTML("sndSource",[["builtin","内蔵の音"],["file","ファイル"],["mic","マイク"]],item.source)}</div>
+      ${item.source==="builtin"?`<div class="soundgrid">${BUILTIN_SOUNDS.map(([id,label])=>
+        `<button data-snd="${id}" class="${item.builtinId===id?"on":""}">
+          <span class="playic">${icon("play")}</span>${label}</button>`).join("")}</div>`:""}
+      ${item.source==="file"?`<div class="field"><label>${item.fileName?"今の音："+esc(item.fileName):"音声ファイルを選んでね"}</label>
+        <button class="btn blue block" id="sndPick">${icon("upload")} 音声ファイルを選ぶ</button></div>`:""}
+      ${item.source==="mic"?`<div class="field"><label>${item.fileName?"録った声があります":"マイクで声を録ってね"}</label>
+        <button class="btn block" id="micBtn">${icon("mic")} <span>録音する</span></button></div>`:""}
+      <div class="btnrow" style="margin:16px 0">
+        <button class="btn teal" id="sndPreview">${icon("play")} ためし聞き</button>
+        ${spot.sounds.length>1?`<button class="btn ghost" id="delSnd" style="color:var(--red)">
+          ${icon("trash")} この音を消す</button>`:""}</div>
+      <div class="field"><label>音量</label>
+        <div class="sliderrow"><input type="range" id="fVol" min="0" max="100" value="${item.volume}">
+        <span class="val">${item.volume}%</span></div></div>
+      <div class="field"><label>音の高さ</label>
+        <div class="sliderrow"><input type="range" id="fPitch" min="-12" max="12" value="${item.pitch}">
+        <span class="val">${item.pitch>0?"+"+item.pitch:item.pitch}</span></div></div>
+    </div>`;
+    panel.querySelectorAll("[data-sndchip]").forEach(b=>b.onclick=()=>{
+      ed.soundIdx=+b.dataset.sndchip;renderEdPanel()});
+    panel.querySelector("#addSnd").onclick=()=>{
+      spot.sounds.push(newItem("pin"));ed.soundIdx=spot.sounds.length-1;renderEdPanel()};
+    bindSeg(panel,"sndSource",v=>{item.source=v;renderEdPanel()});
+    panel.querySelectorAll("[data-snd]").forEach(b=>b.onclick=()=>{
+      item.builtinId=b.dataset.snd;playItem(item);renderEdPanel()});
+    const pick=panel.querySelector("#sndPick");
+    if(pick)pick.onclick=async()=>{
+      const f=await pickFile("audio/*");if(!f)return;
+      item.blob=f;item.fileName=f.name;renderEdPanel();playItem(item)};
+    const micBtn=panel.querySelector("#micBtn");
+    if(micBtn)micBtn.onclick=()=>micRecord(item,micBtn);
+    panel.querySelector("#sndPreview").onclick=()=>playItem(item);
+    const del=panel.querySelector("#delSnd");
+    if(del)del.onclick=()=>{spot.sounds.splice(ed.soundIdx,1);
+      ed.soundIdx=0;renderEdPanel()};
+    const vol=panel.querySelector("#fVol"),pit=panel.querySelector("#fPitch");
+    vol.oninput=()=>{item.volume=+vol.value;vol.nextElementSibling.textContent=vol.value+"%"};
+    pit.oninput=()=>{item.pitch=+pit.value;
+      pit.nextElementSibling.textContent=(pit.value>0?"+"+pit.value:pit.value)};
+    return;
+  }
+  if(ed.tab==="variation"){
+    const modes=[["fixed","いつも同じ音","1つ目の音"],
+      ["sequence","順番に変える","1→2→3"],
+      ["random","ランダムに変える","同じ音の連続なし"],
+      ["pitchup","押すたび高くなる","8回で戻る"],
+      ["position","押した場所で高さが変わる","上ほど高い"]];
+    panel.innerHTML=`<div class="panel">
+      <h2>「${esc(spot.name)}」の音の変わり方</h2>
+      ${modes.map(([id,label,note])=>
+        `<button class="radiorow ${spot.variation.mode===id?"on":""}" data-mode="${id}">
+          <span class="radio"></span>${label}<span class="note">${note}</span></button>`).join("")}
+      ${(spot.variation.mode==="sequence"||spot.variation.mode==="random")?`
+        <p class="sub">使う音は「音」タブのリスト（${spot.sounds.length}個）です。
+        順番はリストの並びのとおりです。</p>`:""}
+      <div class="field" style="margin-top:14px"><label>前の音が鳴っているとき</label>
+        ${segHTML("overlap",[["1","重ねて鳴らす"],["0","止めて鳴らす"]],
+          spot.variation.overlap?"1":"0")}</div>
+    </div>`;
+    panel.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{
+      spot.variation.mode=b.dataset.mode;renderEdPanel()});
+    bindSeg(panel,"overlap",v=>{spot.variation.overlap=v==="1"});
+    return;
+  }
+}
+function itemLabel(item){
+  if(item.source==="builtin")
+    return (BUILTIN_SOUNDS.find(s=>s[0]===item.builtinId)||[])[1]||"内蔵の音";
+  return item.fileName||(item.source==="mic"?"録った声":"ファイル");
+}
+function addSpot(){
+  const a=ed.draft;
+  const s=newSpot("あたらしい場所",.5,.5,"pon");
+  a.spots.push(s);ed.spotId=s.id;ed.soundIdx=0;ed.tab="spot";renderEditor();
+}
+let micRecorder=null;
+async function micRecord(item,btn){
+  if(micRecorder){micRecorder.stop();return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const chunks=[];micRecorder=new MediaRecorder(stream);
+    micRecorder.ondataavailable=e=>chunks.push(e.data);
+    micRecorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      item.blob=new Blob(chunks,{type:micRecorder.mimeType||"audio/webm"});
+      item.fileName="録った声";micRecorder=null;renderEdPanel();playItem(item)};
+    micRecorder.start();
+    btn.querySelector("span").textContent="止める（録音中）";
+  }catch(e){alertModal("マイクが使えませんでした",
+    "マイクの許可を確認してください。httpsで開いている必要があります。")}
+}
+function newAsobibaModal(){
+  let orient="both",bgId="animals";
+  const s=openModal(`<h2>あたらしいあそびば</h2>
+    <div class="field"><label>なまえ</label>
+      <input type="text" id="newName" value="あたらしいあそびば"></div>
+    <div class="field"><label>使える向き</label>
+      ${segHTML("newOrient",[["portrait","縦専用"],["landscape","横専用"],["both","縦横両方"]],"both")}</div>
+    <div class="field"><label>背景</label>
+      <div class="thumbgrid">${BUILTIN_BGS.map(([id,label])=>
+        `<button data-newbg="${id}" class="${id==="animals"?"on":""}" aria-label="${label}">
+          <img src="${bgDataURL(id)}" alt="${label}"></button>`).join("")}</div></div>
+    <p class="desc">あとから全部変えられます。</p>
+    <div class="btnrow"><button class="btn ghost" id="newCancel">やめる</button>
+      <button class="btn" id="newCreate">作って編集する</button></div>`);
+  bindSeg(s,"newOrient",v=>orient=v);
+  s.querySelectorAll("[data-newbg]").forEach(b=>b.onclick=()=>{
+    bgId=b.dataset.newbg;
+    s.querySelectorAll("[data-newbg]").forEach(x=>x.classList.toggle("on",x===b))});
+  s.querySelector("#newCancel").onclick=closeModal;
+  s.querySelector("#newCreate").onclick=async()=>{
+    const a=newAsobiba(s.querySelector("#newName").value.trim()||"あたらしいあそびば");
+    a.orientation=orient;a.backgrounds.common.builtinId=bgId;
+    await dbPut("asobiba",a);asobibas.push(structuredClone(a));
+    closeModal();openEditor(a.id)};
+}
+
+/* ===== export / import (.asobiba) ===== */
+const extOf=(name,type)=>{
+  const m=/\.([a-z0-9]+)$/i.exec(name||"");if(m)return "."+m[1].toLowerCase();
+  return {"image/png":".png","image/jpeg":".jpg","image/webp":".webp",
+    "audio/wav":".wav","audio/mpeg":".mp3","audio/ogg":".ogg",
+    "audio/webm":".webm","audio/mp4":".m4a"}[type]||".bin"};
+async function buildAsobibaFile(a,includeRecs){
+  const entries=[],manifest=structuredClone(a);
+  const putBlob=async(blob,path)=>{
+    entries.push({name:path,data:new Uint8Array(await blob.arrayBuffer())})};
+  for(const slot of ["common","portrait","landscape"]){
+    const bg=manifest.backgrounds[slot];
+    if(bg.type==="image"&&bg.blob){
+      const path=`images/bg-${slot}${extOf(bg.fileName,bg.blob.type)}`;
+      await putBlob(bg.blob,path);bg.imageFile=path;
+    }
+    delete bg.blob;
+  }
+  for(let i=0;i<manifest.spots.length;i++){
+    const spot=manifest.spots[i];
+    for(let j=0;j<spot.sounds.length;j++){
+      const item=spot.sounds[j];
+      if(item.blob){
+        const path=`sounds/spot${i+1}-${j+1}${extOf(item.fileName,item.blob.type)}`;
+        await putBlob(item.blob,path);item.soundFile=path;
+      }
+      delete item.blob;
+    }
+  }
+  if(includeRecs){
+    const recs=recordings.filter(r=>r.asobibaId===a.id);
+    manifest.recordings=[];
+    for(const rec of recs){
+      const recManifest={id:rec.id,name:rec.name,createdAt:rec.createdAt,
+        duration:rec.duration,wavFile:`recordings/${rec.id}.wav`,events:[]};
+      for(let k=0;k<rec.events.length;k++){
+        const ev=structuredClone(rec.events[k]);
+        if(ev.item.blob){
+          const path=`sounds/rec-${rec.id}-${k}${extOf(ev.item.fileName,ev.item.blob.type)}`;
+          await putBlob(ev.item.blob,path);ev.item.soundFile=path;
+        }
+        delete ev.item.blob;recManifest.events.push(ev);
+      }
+      await putBlob(rec.wavBlob,recManifest.wavFile);
+      manifest.recordings.push(recManifest);
+    }
+  }
+  manifest.format="asobiba";manifest.formatVersion=1;
+  entries.unshift({name:"asobiba.json",
+    data:new TextEncoder().encode(JSON.stringify(manifest,null,2))});
+  return zipWrite(entries);
+}
+function exportModal(a){
+  let include=false;
+  const recCount=recordings.filter(r=>r.asobibaId===a.id).length;
+  const s=openModal(`<h2>あそびばを書き出す</h2>
+    <p class="desc">${esc(a.name)}.asobiba（中身はzip形式）</p>
+    ${a.author?`<p class="desc">作成者「${esc(a.author)}」も一緒に渡ります。</p>`:""}
+    <div class="listrow"><span style="flex:1;text-align:left">録音も含める（${recCount}件）</span>
+      <button class="toggle" id="incRec" aria-label="録音も含める"></button></div>
+    <div class="btnrow" style="margin-top:18px">
+      <button class="btn" id="expDl">${icon("download")} ダウンロード</button>
+      <button class="btn blue" id="expShare">${icon("share")} 共有</button></div>
+    <p style="margin:16px 0 0"><button id="expCancel" style="color:var(--muted);font-size:16px">やめる</button></p>`);
+  s.querySelector("#incRec").onclick=e=>{
+    include=!include;e.currentTarget.classList.toggle("on",include)};
+  s.querySelector("#expCancel").onclick=closeModal;
+  s.querySelector("#expDl").onclick=async()=>{
+    const blob=await buildAsobibaFile(a,include);
+    downloadBlob(blob,a.name+".asobiba");closeModal();
+    toast("書き出しを試みました。出ない場合は共有を使ってね")};
+  s.querySelector("#expShare").onclick=async()=>{
+    const blob=await buildAsobibaFile(a,include);
+    if(await shareBlob(blob,a.name+".asobiba"))closeModal();
+    else toast("この環境では共有できません。ダウンロードを使ってね")};
+}
+async function importFlow(){
+  const file=await pickFile(".asobiba,application/zip");
+  if(!file)return;
+  let entries,manifest;
+  try{
+    entries=await zipRead(file);
+    const jsonBytes=entries.get("asobiba.json");
+    if(!jsonBytes)throw new Error("asobiba.json が入っていません");
+    manifest=JSON.parse(new TextDecoder().decode(jsonBytes));
+    if(manifest.format!=="asobiba"||!manifest.name||!Array.isArray(manifest.spots))
+      throw new Error("あそびばのファイルではありません");
+  }catch(err){
+    alertModal("読み込めませんでした",String(err.message||err));return;
+  }
+  const dup=asobibas.some(x=>x.name===manifest.name);
+  let replace=false;
+  const orient=orientOf();
+  const previewBg=manifest.backgrounds?.[bgSlot(manifest,orient)]||newBg();
+  const s=openModal(`<h2>読み込む確認</h2>
+    <div style="border-radius:18px;overflow:hidden;position:relative;aspect-ratio:4/3;margin-bottom:14px">
+      ${previewBg.type==="image"&&previewBg.imageFile&&entries.has(previewBg.imageFile)
+        ?`<img class="bgimg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"
+            src="${blobURL(new Blob([entries.get(previewBg.imageFile)]))}">`
+        :bgHTML(previewBg)}
+    </div>
+    <h2 style="font-size:21px">${esc(manifest.name)}</h2>
+    ${manifest.author?`<p class="desc" style="margin-bottom:4px">作成者：${esc(manifest.author)}</p>`:""}
+    ${manifest.description?`<p class="desc">${esc(manifest.description)}</p>`:""}
+    <p class="desc">向き：${manifest.orientation==="portrait"?"縦専用":
+      manifest.orientation==="landscape"?"横専用":"縦横両方"}　場所：${manifest.spots.length}か所<br>
+      ファイル：${esc(file.name)}（${(file.size/1024/1024).toFixed(1)}MB）</p>
+    ${dup?`<div class="field"><label>同じ名前のあそびばがあります</label>
+      ${segHTML("dupMode",[["add","別のあそびばとして追加"],["replace","置き換える"]],"add")}</div>`:""}
+    <div class="btnrow"><button class="btn ghost" id="impCancel">やめる</button>
+      <button class="btn teal" id="impOk">読み込む</button></div>`);
+  bindSeg(s,"dupMode",v=>replace=v==="replace");
+  s.querySelector("#impCancel").onclick=closeModal;
+  s.querySelector("#impOk").onclick=async()=>{
+    try{
+      const a=await materializeAsobiba(manifest,entries);
+      if(replace){
+        const old=asobibas.find(x=>x.name===a.name);
+        if(old){a.id=old.id;asobibas=asobibas.filter(x=>x.id!==old.id)}
+      }else a.id=uid();
+      a.updatedAt=new Date().toISOString();
+      await dbPut("asobiba",a);asobibas.push(structuredClone(a));
+      if(Array.isArray(manifest.recordings)){
+        for(const rm of manifest.recordings){
+          const events=[];
+          for(const ev of rm.events||[]){
+            const item={...ev.item};
+            if(item.soundFile&&entries.has(item.soundFile))
+              item.blob=new Blob([entries.get(item.soundFile)]);
+            delete item.soundFile;events.push({...ev,item});
+          }
+          const rec={id:uid(),asobibaId:a.id,name:rm.name||"ろくおん",
+            createdAt:rm.createdAt||new Date().toISOString(),
+            duration:rm.duration||0,events,
+            wavBlob:new Blob([entries.get(rm.wavFile)||new Uint8Array()],
+              {type:"audio/wav"})};
+          await dbPut("recordings",rec);recordings.push(rec);
+        }
+      }
+      closeModal();renderHome();toast(`「${a.name}」を読み込みました`);
+    }catch(err){alertModal("読み込めませんでした",String(err.message||err))}
+  };
+}
+async function materializeAsobiba(manifest,entries){
+  const a={...newAsobiba(manifest.name),...manifest};
+  delete a.format;delete a.formatVersion;delete a.recordings;
+  a.backgrounds={common:newBg(),portrait:newBg(),landscape:newBg(),
+    ...(manifest.backgrounds||{})};
+  for(const slot of ["common","portrait","landscape"]){
+    const bg=a.backgrounds[slot];
+    if(bg.imageFile){
+      if(!entries.has(bg.imageFile))
+        throw new Error(`背景画像 ${bg.imageFile} が入っていません`);
+      bg.blob=new Blob([entries.get(bg.imageFile)]);
+      bg.type="image";delete bg.imageFile;
+      const url=URL.createObjectURL(bg.blob);
+      bg.aspect=await new Promise(res=>{const img=new Image();
+        img.onload=()=>{res(img.naturalWidth/img.naturalHeight);
+          URL.revokeObjectURL(url)};
+        img.onerror=()=>res(4/3);img.src=url});
+    }
+  }
+  for(const spot of a.spots){
+    spot.sounds=spot.sounds?.length?spot.sounds:[newItem("pon")];
+    for(const item of spot.sounds){
+      if(item.soundFile){
+        if(!entries.has(item.soundFile))
+          throw new Error(`音 ${item.soundFile} が入っていません`);
+        item.blob=new Blob([entries.get(item.soundFile)]);
+        delete item.soundFile;
+      }
+    }
+  }
+  return a;
+}
+
+/* ===== init ===== */
+(async()=>{
+  try{
+    await openDB();
+    asobibas=(await dbAll("asobiba")).sort((x,y)=>x.createdAt.localeCompare(y.createdAt));
+    recordings=await dbAll("recordings");
+    if(asobibas.length===0){
+      asobibas=seedSamples();
+      for(const a of asobibas)await dbPut("asobiba",a);
+    }
+  }catch(e){
+    asobibas=seedSamples();
+    console.warn("IndexedDB unavailable",e);
+  }
+  renderHome();
+})();
+</script>
+</body>
+</html>
