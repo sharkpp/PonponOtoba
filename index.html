@@ -652,7 +652,7 @@ function confirmModal(title,desc,okLabel="OK"){return new Promise(res=>{
 /* ===== lock ===== */
 function requireLock(method,onOk){
   if(method==="none"||!method){onOk();return}
-  if(method==="pin"&&!settings.pinHash){toast("PINが未設定なので、そのまま進みます");onOk();return}
+  if(method==="pin"&&!settings.pinHash){toast("PINが未設定なので、九九で確認します");requireLock("kuku",onOk);return}
   if(method==="kuku"){
     const issue=()=>{
       const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8),ans=a*b;
@@ -794,13 +794,18 @@ function renderSettings(){
       ${segHTML("recIdleSec",[["3","3秒"],["5","5秒"],["10","10秒"]],String(settings.recIdleSec))}</div>
     </div>
     <div class="panel"><h2>バージョン情報</h2>
-      <p class="sub">ぽんぽんおとば v0.1.0<br>
+      <p class="sub">ぽんぽんおとば v0.1.1<br>
       アイコン：Tabler Icons（MITライセンス）<br>
       データはこの端末の中だけに保存されます。</p></div>
   </div>`;
   $("#backBtn").onclick=renderHome;
-  bindSeg(document,"homeLock",v=>{settings.homeLock=v;saveSettings()});
-  bindSeg(document,"editLock",v=>{settings.editLock=v;saveSettings()});
+  const setLock=(key,v)=>{
+    if(v==="pin"&&!settings.pinHash){
+      alertModal("先にPINを設定してね","PINを保存してから、ロック方法にPINを選べます。");
+      renderSettings();return}
+    settings[key]=v;saveSettings()};
+  bindSeg(document,"homeLock",v=>setLock("homeLock",v));
+  bindSeg(document,"editLock",v=>setLock("editLock",v));
   bindSeg(document,"recDisplay",v=>{settings.recDisplay=v;saveSettings()});
   bindSeg(document,"recIdleSec",v=>{settings.recIdleSec=+v;saveSettings()});
   $("#pinSave").onclick=()=>{
@@ -813,6 +818,7 @@ function renderSettings(){
 let play=null; // {a, runtime:Map, rec:null}
 function openPlay(id){
   const a=findAsobiba(id);if(!a)return;
+  editMode=false;
   play={a,runtime:new Map(),rec:null};
   renderPlay();
 }
@@ -1033,11 +1039,11 @@ function renderRecordings(asobibaId){
     el.querySelector('[data-act="dl"]').onclick=async()=>{
       downloadBlob(rec.wavBlob,rec.name+".wav");
       toast("WAVの書き出しを試みました。出ない場合は共有を使ってね")};
-    el.querySelector('[data-act="del"]').onclick=async()=>{
+    el.querySelector('[data-act="del"]').onclick=()=>requireLock(settings.editLock,async()=>{
       if(await confirmModal("録音を削除しますか？",rec.name,"削除する")){
         await dbDel("recordings",rec.id);
         recordings=recordings.filter(r=>r.id!==rec.id);
-        renderRecordings(asobibaId)}};
+        renderRecordings(asobibaId)}});
   });
   function stopRecPlayback(){
     if(recAudio){recAudio.pause();recAudio=null}
@@ -1516,7 +1522,7 @@ function exportModal(a){
     else toast("この環境では共有できません。ダウンロードを使ってね")};
 }
 async function importFlow(){
-  const file=await pickFile(".asobiba,application/zip");
+  const file=await pickFile("*/*");
   if(!file)return;
   let entries,manifest;
   try{
