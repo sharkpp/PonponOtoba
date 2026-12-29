@@ -34,16 +34,20 @@ try {
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await page.goto("http://127.0.0.1:8795/index.html", { waitUntil: "networkidle0" });
   await sleep(600);
-  check("home cards", await page.$$eval(".card", els => els.length) === 3);
+  check("home cards", await page.$$eval(".card", els => els.length) === 6);
+  check("no author under title", !(await page.$(".cauthor")));
+  check("sample names", await page.$$eval(".cname", els =>
+    els.map(e => e.textContent).join(",")) ===
+    "どうぶつ,がっき,のりもの,ぴあの,おもちゃ,がっきいろいろ");
   await page.screenshot({ path: path.join(shots, "home-portrait.png") });
 
   // play + tap
   await page.click(".card");
   await sleep(500);
-  check("play spots", await page.$$eval("#stage .spotmark", els => els.length) === 3);
+  check("play spots", await page.$$eval("#stage .spotmark", els => els.length) === 5);
   const stage = await page.$("#stage");
   const box = await stage.boundingBox();
-  await page.touchscreen.tap(box.x + box.width * 0.32, box.y + box.height * 0.66);
+  await page.touchscreen.tap(box.x + box.width * 0.157, box.y + box.height * 0.603);
   await sleep(300);
   check("tap ripple/note", await page.$eval("#stage", el =>
     !!el.querySelector(".ripple,.note-float")));
@@ -53,9 +57,9 @@ try {
   await page.click("#recBtn");
   await sleep(300);
   check("rec banner", !!(await page.$("#recBanner")));
-  await page.touchscreen.tap(box.x + box.width * 0.32, box.y + box.height * 0.66);
+  await page.touchscreen.tap(box.x + box.width * 0.157, box.y + box.height * 0.603);
   await sleep(450);
-  await page.touchscreen.tap(box.x + box.width * 0.68, box.y + box.height * 0.675);
+  await page.touchscreen.tap(box.x + box.width * 0.661, box.y + box.height * 0.62);
   await sleep(300);
   await page.screenshot({ path: path.join(shots, "recording-portrait.png") });
   await page.click("#recStop");
@@ -78,7 +82,7 @@ try {
   await page.click("#editToggle");
   await sleep(400);
   check("blank card", !!(await page.$("#blankBtn")));
-  check("edit badges", await page.$$eval(".badge.edit", els => els.length) === 3);
+  check("edit badges", await page.$$eval(".badge.edit", els => els.length) === 6);
   await page.screenshot({ path: path.join(shots, "home-edit-portrait.png") });
   await page.click(".badge.edit");
   await sleep(500);
@@ -154,10 +158,25 @@ try {
       zipSize: blob.size,
     };
   });
-  check("export manifest", rt.name === "どうぶつ" && rt.spots === 3, JSON.stringify(rt));
+  check("export manifest", rt.name === "どうぶつ" && rt.spots === 5, JSON.stringify(rt));
   check("export includes recording", rt.hasRec);
   check("wav render trimmed", rt.wavMagic === "RIFF" && rt.wavDur > 1 && rt.wavDur < 1.4,
     `dur=${rt.wavDur.toFixed(2)}`);
+
+  const alpha = await page.evaluate(async () => {
+    const cv = document.createElement("canvas"); cv.width = 100; cv.height = 100;
+    const cx = cv.getContext("2d");
+    cx.fillStyle = "#f00"; cx.fillRect(50, 0, 50, 100);
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const spot = { kind: "image", imageBlob: blob, imageAspect: 1, size: 0.4, shape: "circle" };
+    return {
+      transparent: await spotHit(spot, -40, 0, 400, 400),
+      opaque: await spotHit(spot, 40, 0, 400, 400),
+      outside: await spotHit(spot, 0, 200, 400, 400),
+    };
+  });
+  check("image spot alpha hit", alpha.transparent === false && alpha.opaque === true
+    && alpha.outside === false, JSON.stringify(alpha));
 
   // landscape play + desktop home
   await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true });

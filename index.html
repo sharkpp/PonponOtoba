@@ -38,9 +38,7 @@ svg.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;
   position:relative;text-align:center;padding:0;width:100%}
 .card .thumb{aspect-ratio:4/3;position:relative;overflow:hidden;background:#dceefb}
 .card .thumb img,.card .thumb .bgfill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.card .cname{font-size:19px;font-weight:700;padding:10px 8px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .cauthor{font-size:13px;color:var(--muted);padding:0 8px 12px;min-height:18px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cname{font-size:19px;font-weight:700;padding:12px 8px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{position:absolute;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;
   justify-content:center;color:#fff;border:3px solid #fff;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .badge svg.ic{width:24px;height:24px}
@@ -63,14 +61,21 @@ svg.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;
 .spotmark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:4}
 .spotmark .ring{position:absolute;inset:0;border-radius:50%}
 .spotmark.rect .ring{border-radius:18%}
-.spotmark.faint .ring{border:3px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.14)}
+.spotmark.faint .ring{background:rgba(255,255,255,.22)}
 .spotmark.clear .ring{border:4px solid rgba(255,255,255,.95);background:rgba(255,201,77,.35)}
 .spotmark .num{position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);
   background:var(--blue);color:#fff;border:3px solid #fff;border-radius:50%;
   width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
-.spotmark.selected .ring{border:4px dashed var(--coral);background:rgba(255,122,102,.18)}
+.spotmark.selected .ring{border:4px solid var(--coral);background:rgba(255,122,102,.14)}
 .spotmark.selected .num{background:var(--coral)}
+.spotmark img.spotimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .spotmark.pulse{animation:pulse .45s ease-out}
+.spotmark.dent{animation:dent .4s ease-out}
+.spotmark.shrink{animation:shrink .45s ease-out}
+.spotmark.colorchange{animation:colorchange .6s ease-out}
+@keyframes dent{0%{scale:1}35%{scale:.9;filter:brightness(.85)}100%{scale:1}}
+@keyframes shrink{0%{scale:1}40%{scale:.76}100%{scale:1}}
+@keyframes colorchange{0%{filter:none}40%{filter:hue-rotate(130deg) saturate(2.2)}100%{filter:none}}
 .spotmark.wiggle{animation:wiggle .5s ease-in-out}
 .spotmark.grow{animation:grow .45s ease-out}
 @keyframes pulse{0%{filter:brightness(1.5)}100%{filter:brightness(1)}}
@@ -290,7 +295,7 @@ const dbDel=(s,k)=>idb(s,"readwrite",st=>st.delete(k));
 
 /* ===== builtin backgrounds (SVG scenes) ===== */
 function sceneSVG(kind){
-  const sky={animals:"#bee8ff",music:"#ffe6f0",vehicle:"#cdeeff",sea:"#aae1fa",forest:"#cdf0d7",food:"#fff0cd"}[kind]||"#bee8ff";
+  const sky={animals:"#bee8ff",music:"#ffe6f0",vehicle:"#cdeeff",sea:"#aae1fa",forest:"#cdf0d7",food:"#fff0cd",piano:"#f3e9ff",toy:"#fff3d6"}[kind]||"#bee8ff";
   let inner=`<rect width="800" height="600" fill="${sky}"/><circle cx="560" cy="105" r="46" fill="#ffc94d"/>`;
   const cloud=(x,y,s)=>`<g fill="#fff"><circle cx="${x-s}" cy="${y}" r="${s*.7}"/><circle cx="${x}" cy="${y-8}" r="${s}"/><circle cx="${x+s}" cy="${y}" r="${s*.75}"/></g>`;
   inner+=cloud(320,100,40)+cloud(500,72,32);
@@ -313,7 +318,42 @@ function sceneSVG(kind){
   const note=(x,y,s,c)=>`<g fill="${c}"><ellipse cx="${x-s*.2}" cy="${y+s*.55}" rx="${s*.36}" ry="${s*.28}"/>
     <rect x="${x+s*.1}" y="${y-s*.85}" width="${s*.14}" height="${s*1.4}"/>
     <polygon points="${x+s*.1},${y-s*.85} ${x+s*.72},${y-s*.6} ${x+s*.72},${y-s*.05} ${x+s*.1},${y-s*.3}"/></g>`;
-  if(kind==="animals")inner+=hills+cat(315,395,84)+dog(465,405,82)+bird(505,268,54);
+  const frog=(x,y,s)=>`<g><circle cx="${x-s*.42}" cy="${y-s*.55}" r="${s*.3}" fill="#69be6e"/>
+    <circle cx="${x+s*.42}" cy="${y-s*.55}" r="${s*.3}" fill="#69be6e"/>
+    <ellipse cx="${x}" cy="${y}" rx="${s*.85}" ry="${s*.68}" fill="#7ed37e"/>
+    <circle cx="${x-s*.42}" cy="${y-s*.55}" r="${s*.14}" fill="#fff"/>
+    <circle cx="${x+s*.42}" cy="${y-s*.55}" r="${s*.14}" fill="#fff"/>
+    <circle cx="${x-s*.42}" cy="${y-s*.55}" r="${s*.07}" fill="#263238"/>
+    <circle cx="${x+s*.42}" cy="${y-s*.55}" r="${s*.07}" fill="#263238"/>
+    <path d="M${x-s*.4} ${y+s*.12} Q${x} ${y+s*.5} ${x+s*.4} ${y+s*.12}" stroke="#263238" stroke-width="${s*.08}" fill="none" stroke-linecap="round"/></g>`;
+  const rabbit=(x,y,s)=>`<g><ellipse cx="${x-s*.34}" cy="${y-s*1.05}" rx="${s*.22}" ry="${s*.62}" fill="#fff"/>
+    <ellipse cx="${x+s*.34}" cy="${y-s*1.05}" rx="${s*.22}" ry="${s*.62}" fill="#fff"/>
+    <ellipse cx="${x-s*.34}" cy="${y-s*1.05}" rx="${s*.1}" ry="${s*.42}" fill="#ffafc8"/>
+    <ellipse cx="${x+s*.34}" cy="${y-s*1.05}" rx="${s*.1}" ry="${s*.42}" fill="#ffafc8"/>
+    <circle cx="${x}" cy="${y}" r="${s*.7}" fill="#fff"/>
+    <circle cx="${x-s*.26}" cy="${y-s*.1}" r="${s*.09}" fill="#263238"/>
+    <circle cx="${x+s*.26}" cy="${y-s*.1}" r="${s*.09}" fill="#263238"/>
+    <ellipse cx="${x}" cy="${y+s*.16}" rx="${s*.13}" ry="${s*.09}" fill="#ff8fab"/></g>`;
+  if(kind==="animals")inner+=hills+cat(305,362,78)+dog(445,372,76)+bird(512,252,50)
+    +frog(362,472,50)+rabbit(492,478,52);
+  else if(kind==="piano"){
+    inner+=`<rect x="238" y="205" width="324" height="280" rx="22" fill="#263238"/>`;
+    for(let i=0;i<5;i++)
+      inner+=`<rect x="${250+i*60}" y="222" width="54" height="246" rx="10" fill="#fff"/>`;
+    for(const i of [0,1,3])
+      inner+=`<rect x="${282+i*60}" y="222" width="36" height="150" rx="8" fill="#263238"/>`;
+    const cols=["#ff7a66","#ffc94d","#69be6e","#5aaaf0","#9775fa"];
+    for(let i=0;i<5;i++)
+      inner+=`<circle cx="${277+i*60}" cy="425" r="17" fill="${cols[i]}"/>`;
+  }
+  else if(kind==="toy"){
+    inner+=`<ellipse cx="400" cy="680" rx="560" ry="240" fill="#ffe1a8"/>`;
+    const shapes=[[315,300,62,"#ff7a66"],[445,268,54,"#ffc94d"],[520,385,60,"#2bb3a3"],
+      [340,460,56,"#5aaaf0"],[475,480,50,"#9775fa"]];
+    for(const [x,y,r,c] of shapes)
+      inner+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>
+        <circle cx="${x-r*.32}" cy="${y-r*.34}" r="${r*.2}" fill="rgba(255,255,255,.65)"/>`;
+  }
   else if(kind==="music")inner+=`<ellipse cx="400" cy="680" rx="560" ry="240" fill="#ffcdDC"/>`
     +note(320,335,98,"#ff7a66")+note(435,262,84,"#2bb3a3")+note(525,395,72,"#9775fa");
   else if(kind==="vehicle")inner+=`<rect y="470" width="800" height="130" fill="#78828c"/>`
@@ -339,7 +379,7 @@ function sceneSVG(kind){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">${inner}</svg>`;
 }
 const BUILTIN_BGS=[["animals","どうぶつ"],["music","がっき"],["vehicle","のりもの"],
-  ["sea","うみ"],["forest","もり"],["food","たべもの"]];
+  ["sea","うみ"],["forest","もり"],["food","たべもの"],["piano","ぴあの"],["toy","おもちゃ"]];
 const bgDataURL=id=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sceneSVG(id));
 
 /* ===== builtin sounds (synth) ===== */
@@ -549,7 +589,8 @@ const newBg=()=>({type:"builtin",builtinId:"animals",color:"#bfe6ff",fit:"cover"
 const newItem=(builtinId="pon")=>({source:"builtin",builtinId,blob:null,fileName:"",
   volume:80,pitch:0});
 const newSpot=(name="あたらしい場所",x=.5,y=.5,builtinId="pon")=>({
-  id:uid(),name,shape:"circle",size:.22,marker:"faint",motion:"ripple",
+  id:uid(),name,kind:"range",shape:"circle",size:.22,marker:"faint",motion:"ripple",
+  imageBlob:null,imageName:"",imageAspect:1,
   pos:{common:{x,y},portrait:{x,y},landscape:{x,y}},
   enabled:{portrait:true,landscape:true},
   sounds:[newItem(builtinId)],
@@ -562,9 +603,12 @@ const newAsobiba=(name="あたらしいあそびば")=>({
   spots:[newSpot("まんなか",.5,.55,"pon")]});
 function seedSamples(){
   const a=newAsobiba("どうぶつ");a.author="ぽんぽんおとば";
-  a.description="どうぶつをタッチすると鳴き声風の音が鳴ります。ねこ・いぬ・とりの3か所。";
+  a.description="どうぶつをタッチすると鳴き声風の音が鳴ります。ねこ・いぬ・とり・かえる・うさぎの5か所。";
   a.tags=["どうぶつ"];a.backgrounds.common.builtinId="animals";
-  a.spots=[newSpot("ねこ",.394,.66,"cat"),newSpot("いぬ",.581,.675,"dog"),newSpot("とり",.631,.447,"bird")];
+  a.spots=[newSpot("ねこ",.381,.603,"cat"),newSpot("いぬ",.556,.62,"dog"),
+    newSpot("とり",.64,.42,"bird"),newSpot("かえる",.453,.787,"frog"),
+    newSpot("うさぎ",.615,.797,"pin")];
+  a.spots[4].sounds[0].pitch=7;
   const b=newAsobiba("がっき");b.author="ぽんぽんおとば";
   b.description="おんぷをタッチすると音が鳴ります。まんなかは順番に音が変わります。";
   b.tags=["がっき"];b.backgrounds.common.builtinId="music";
@@ -577,11 +621,44 @@ function seedSamples(){
   c.tags=["のりもの"];c.backgrounds.common.builtinId="vehicle";
   const bus=newSpot("バス",.5,.55,"horn");bus.size=.34;bus.variation.mode="pitchup";
   c.spots=[bus];
-  [a,b,c].forEach((x,i)=>{x.createdAt=new Date(Date.now()+i).toISOString()});
-  return [a,b,c];
+  const d=newAsobiba("ぴあの");d.author="ぽんぽんおとば";
+  d.description="けんばんをタッチすると、ドレミファソの音が鳴ります。";
+  d.tags=["がっき","ぴあの"];d.backgrounds.common.builtinId="piano";
+  d.spots=["ド","レ","ミ","ファ","ソ"].map((label,i)=>{
+    const sp=newSpot(label,.346+i*.075,.583,"marimba");
+    sp.shape="rect";sp.size=.17;sp.marker="none";sp.motion="grow";
+    sp.sounds[0].pitch=[-5,-3,-1,0,2][i];
+    return sp;
+  });
+  const e=newAsobiba("おもちゃ");e.author="ぽんぽんおとば";
+  e.description="まるをタッチすると音が鳴ります。小さい子向けのあそびばです。";
+  e.tags=["おもちゃ"];e.backgrounds.common.builtinId="toy";
+  e.spots=[["あか",.394,.5,"pop"],["きいろ",.556,.447,"pon"],["みどり",.65,.642,"bell"],
+    ["あお",.425,.767,"drum"],["むらさき",.594,.8,"pin"]].map(([label,x,y,snd])=>{
+    const sp=newSpot(label,x,y,snd);sp.size=.27;sp.marker="none";sp.motion="grow";
+    return sp;
+  });
+  const f=newAsobiba("がっきいろいろ");f.author="ぽんぽんおとば";
+  f.description="いろんな楽器の音が鳴ります。たいこ・すず・まりんば・くらくしょん・ふえ・ぴん。";
+  f.tags=["がっき"];f.backgrounds.common.builtinId="music";
+  f.spots=[["たいこ",.375,.45,"drum"],["すず",.5,.4,"bell"],["まりんば",.625,.45,"marimba"],
+    ["くらくしょん",.375,.68,"horn"],["ふえ",.5,.73,"whistle"],["ぴん",.625,.68,"pin"]]
+    .map(([label,x,y,snd])=>{const sp=newSpot(label,x,y,snd);sp.size=.2;return sp});
+  const all=[a,b,c,d,e,f];
+  all.forEach((x,i)=>{x.createdAt=new Date(Date.now()+i).toISOString()});
+  return all;
 }
 let asobibas=[],recordings=[];
 const findAsobiba=id=>asobibas.find(a=>a.id===id);
+function normalizeAsobiba(a){
+  for(const spot of a.spots||[]){
+    spot.kind=spot.kind||"range";
+    if(spot.imageBlob===undefined)spot.imageBlob=null;
+    spot.imageName=spot.imageName||"";
+    spot.imageAspect=spot.imageAspect||1;
+  }
+  return a;
+}
 
 /* ===== stage / background rendering ===== */
 const objURLs=new WeakMap();
@@ -620,16 +697,55 @@ function spotScreenPos(a,spot,orient,stageW,stageH){
   const bg=bgFor(a,orient),r=imageRect(bg,stageW,stageH),p=spotPos(a,spot,orient);
   return {x:r.x+p.x*r.w,y:r.y+p.y*r.h,rect:r};
 }
+function spotDims(spot,stageW,stageH){
+  const d=spot.size*Math.min(stageW,stageH);
+  if(spot.kind==="image")return {w:d,h:d/(spot.imageAspect||1)};
+  return {w:d,h:d};
+}
 function spotMarkHTML(a,spot,orient,stageW,stageH,opts={}){
   const {x,y}=spotScreenPos(a,spot,orient,stageW,stageH);
-  const d=spot.size*Math.min(stageW,stageH);
-  const marker=opts.editor?"clear":spot.marker;
+  const {w,h}=spotDims(spot,stageW,stageH);
+  const isImage=spot.kind==="image"&&spot.imageBlob;
+  const marker=isImage?(opts.selected?"selected":""):(opts.editor?"clear":spot.marker);
   const cls=["spotmark",spot.shape==="rect"?"rect":"",marker,
     opts.selected?"selected":""].join(" ");
   const num=opts.editor?`<div class="num">${opts.index+1}</div>`:"";
+  const img=isImage?`<img class="spotimg" src="${blobURL(spot.imageBlob)}" alt="" draggable="false">`:"";
   return `<div class="${cls}" data-spot="${spot.id}"
-    style="left:${x}px;top:${y}px;width:${d}px;height:${d}px">
-    <div class="ring"></div>${num}</div>`;
+    style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">
+    ${img}<div class="ring"></div>${num}</div>`;
+}
+/* alpha hit test for image spots: transparent pixels do not count */
+const alphaCache=new Map();
+function spotAlpha(blob){
+  const key=blob.size+":"+(blob._uid||(blob._uid=uid()));
+  if(alphaCache.has(key))return alphaCache.get(key);
+  const promise=(async()=>{
+    const bmp=await createImageBitmap(blob);
+    const scale=Math.min(1,256/Math.max(bmp.width,bmp.height));
+    const w=Math.max(1,Math.round(bmp.width*scale)),
+          h=Math.max(1,Math.round(bmp.height*scale));
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+    const cx=cv.getContext("2d",{willReadFrequently:true});
+    cx.drawImage(bmp,0,0,w,h);
+    return {data:cx.getImageData(0,0,w,h).data,w,h};
+  })().catch(()=>null);
+  alphaCache.set(key,promise);
+  return promise;
+}
+async function spotHit(spot,dx,dy,stageW,stageH){
+  const {w,h}=spotDims(spot,stageW,stageH);
+  if(spot.kind==="image"&&spot.imageBlob){
+    const rx=dx/w+.5,ry=dy/h+.5;
+    if(rx<0||rx>1||ry<0||ry>1)return false;
+    const alpha=await spotAlpha(spot.imageBlob);
+    if(!alpha)return true;
+    const px=clamp(Math.floor(rx*alpha.w),0,alpha.w-1);
+    const py=clamp(Math.floor(ry*alpha.h),0,alpha.h-1);
+    return alpha.data[(py*alpha.w+px)*4+3]>20;
+  }
+  if(spot.shape==="rect")return Math.abs(dx)<=w/2&&Math.abs(dy)<=h/2;
+  return dx*dx+dy*dy<=(w/2)*(w/2);
 }
 const orientOf=()=>innerWidth>=innerHeight?"landscape":"portrait";
 
@@ -719,7 +835,6 @@ function renderHome(){
         ${orientLabel(a)?`<span class="orienttag">${orientLabel(a)}</span>`:""}
       </div>
       <div class="cname">${esc(a.name)}</div>
-      <div class="cauthor">${a.author?"作成者："+esc(a.author):""}</div>
       ${editMode?`<button class="badge dl" data-act="export" aria-label="書き出す">${icon("download")}</button>
         <button class="badge edit" data-act="edit" aria-label="編集する">${icon("pencil")}</button>`
       :`<button class="badge info" data-act="info" aria-label="基本情報">${icon("info")}</button>`}
@@ -794,7 +909,7 @@ function renderSettings(){
       ${segHTML("recIdleSec",[["3","3秒"],["5","5秒"],["10","10秒"]],String(settings.recIdleSec))}</div>
     </div>
     <div class="panel"><h2>バージョン情報</h2>
-      <p class="sub">ぽんぽんおとば v0.1.1<br>
+      <p class="sub">ぽんぽんおとば v0.2.0<br>
       アイコン：Tabler Icons（MITライセンス）<br>
       データはこの端末の中だけに保存されます。</p></div>
   </div>`;
@@ -885,11 +1000,10 @@ async function handleTap(x,y,w,h,orient){
   for(const spot of a.spots){
     if(spot.enabled[orient]===false)continue;
     const p=spotScreenPos(a,spot,orient,w,h);
-    const d=spot.size*Math.min(w,h),dx=x-p.x,dy=y-p.y;
-    const inside=spot.shape==="rect"
-      ?Math.abs(dx)<=d/2&&Math.abs(dy)<=d/2
-      :dx*dx+dy*dy<=(d/2)*(d/2);
-    if(inside){const dist=dx*dx+dy*dy;if(dist<bestD){bestD=dist;best={spot,p,d,dy}}}
+    const dims=spotDims(spot,w,h),dx=x-p.x,dy=y-p.y;
+    if(await spotHit(spot,dx,dy,w,h)){
+      const dist=dx*dx+dy*dy;
+      if(dist<bestD){bestD=dist;best={spot,p,d:dims.h,dy}}}
   }
   const stage=$("#stage");
   const rip=document.createElement("div");rip.className="ripple";
@@ -898,7 +1012,8 @@ async function handleTap(x,y,w,h,orient){
   if(!best)return;
   const {spot,d,dy}=best;
   const mark=stage.querySelector(`[data-spot="${spot.id}"]`);
-  if(mark){const cls=spot.motion==="wiggle"?"wiggle":spot.motion==="grow"?"grow":"pulse";
+  if(mark){const cls=["wiggle","grow","dent","shrink","colorchange"].includes(spot.motion)
+      ?spot.motion:"pulse";
     mark.classList.remove(cls);void mark.offsetWidth;mark.classList.add(cls)}
   const note=document.createElement("div");note.className="note-float";
   note.textContent="♪";note.style.left=(x+18)+"px";note.style.top=(y-30)+"px";
@@ -1132,9 +1247,11 @@ function bindPreviewDrag(w,h){
     const a=ed.draft;let best=null,bestD=1e9;
     for(const spot of a.spots){
       const p=spotScreenPos(a,spot,ed.orient,w,h);
-      const d=Math.max(spot.size*Math.min(w,h),56);
+      const dims=spotDims(spot,w,h);
+      const d=Math.max(dims.w,dims.h,56);
       const dist=(x-p.x)**2+(y-p.y)**2;
-      if(dist<=(d/2)**2&&dist<bestD){bestD=dist;best=spot}
+      if(Math.abs(x-p.x)<=Math.max(dims.w,56)/2&&
+         Math.abs(y-p.y)<=Math.max(dims.h,56)/2&&dist<bestD){bestD=dist;best=spot}
     }
     if(best){dragSpot=best;ed.spotId=best.id;ed.soundIdx=0;
       stage.setPointerCapture(e.pointerId);renderEditorKeepDrag(w,h);return}
@@ -1272,16 +1389,23 @@ function renderEdPanel(){
         `<button class="chip ${s.id===spot.id?"on":""}" data-spotchip="${s.id}">${i+1}. ${esc(s.name)}</button>`).join("")}
         <button class="chip" id="addSpot">＋ 追加</button></div>
       ${fieldHTML("場所の名前","fSpotName",spot.name)}
-      <div class="field"><label>形</label>
-        ${segHTML("shape",[["circle","まる"],["rect","しかく"]],spot.shape)}</div>
+      <div class="field"><label>タッチする場所の種類</label>
+        ${segHTML("spotKind",[["range","範囲"],["image","画像"]],spot.kind||"range")}</div>
+      ${spot.kind==="image"?`<div class="field">
+        <label>${spot.imageName?"今の画像："+esc(spot.imageName):"画像を選んでね（透明な部分はタッチ判定されません）"}</label>
+        <button class="btn blue block" id="spotImgPick">${icon("upload")} 画像を選ぶ</button></div>`
+      :`<div class="field"><label>形</label>
+        ${segHTML("shape",[["circle","まる"],["rect","しかく"]],spot.shape)}</div>`}
       <div class="field"><label>大きさ</label>
         <div class="sliderrow"><input type="range" id="fSize" min="8" max="42"
           value="${Math.round(spot.size*100)}">
           <span class="val">${Math.round(spot.size*100)}</span></div></div>
-      <div class="field"><label>あそびばでの印</label>
-        ${segHTML("marker",[["none","見えない"],["faint","うっすら"],["clear","はっきり"]],spot.marker)}</div>
+      ${spot.kind==="image"?"":`<div class="field"><label>あそびばでの印</label>
+        ${segHTML("marker",[["none","見えない"],["faint","うっすら"],["clear","はっきり"]],spot.marker)}</div>`}
       <div class="field"><label>押したときの動き</label>
-        ${segHTML("motion",[["ripple","波紋"],["grow","大きくなる"],["wiggle","ゆれる"]],spot.motion)}</div>
+        ${spot.kind==="image"
+          ?segHTML("motion",[["dent","凹む"],["grow","拡大"],["shrink","縮小"],["colorchange","色が変わる"]],spot.motion)
+          :segHTML("motion",[["ripple","波紋"],["grow","大きくなる"],["wiggle","ゆれる"]],spot.motion)}</div>
       ${a.orientation==="both"&&a.imageMode==="per"?`
       <div class="listrow"><span style="flex:1">縦向きで使う</span>
         <button class="toggle ${spot.enabled.portrait?"on":""}" id="enP" aria-label="縦向きで使う"></button></div>
@@ -1296,15 +1420,26 @@ function renderEdPanel(){
       ed.spotId=b.dataset.spotchip;ed.soundIdx=0;renderEditor()});
     panel.querySelector("#addSpot").onclick=addSpot;
     panel.querySelector("#fSpotName").oninput=e=>{spot.name=e.target.value};
+    bindSeg(panel,"spotKind",v=>{spot.kind=v;
+      spot.motion=v==="image"?"dent":"ripple";renderEditor()});
     bindSeg(panel,"shape",v=>{spot.shape=v;renderEditor()});
     bindSeg(panel,"marker",v=>{spot.marker=v});
     bindSeg(panel,"motion",v=>{spot.motion=v});
+    const spotImgPick=panel.querySelector("#spotImgPick");
+    if(spotImgPick)spotImgPick.onclick=async()=>{
+      const f=await pickFile("image/*");if(!f)return;
+      spot.imageBlob=f;spot.imageName=f.name;
+      const url=URL.createObjectURL(f);const img=new Image();
+      img.onload=()=>{spot.imageAspect=img.naturalWidth/img.naturalHeight;
+        URL.revokeObjectURL(url);renderEditor()};
+      img.src=url;
+    };
     const size=panel.querySelector("#fSize");
     size.oninput=()=>{spot.size=size.value/100;
       size.nextElementSibling.textContent=size.value;
       const mark=document.querySelector(`#previewStage [data-spot="${spot.id}"]`);
-      if(mark){const {w,h}=previewDims();const d=spot.size*Math.min(w,h);
-        mark.style.width=d+"px";mark.style.height=d+"px"}};
+      if(mark){const {w,h}=previewDims();const dims=spotDims(spot,w,h);
+        mark.style.width=dims.w+"px";mark.style.height=dims.h+"px"}};
     const enP=panel.querySelector("#enP"),enL=panel.querySelector("#enL");
     if(enP)enP.onclick=()=>{spot.enabled.portrait=!spot.enabled.portrait;renderEdPanel()};
     if(enL)enL.onclick=()=>{spot.enabled.landscape=!spot.enabled.landscape;renderEdPanel()};
@@ -1465,6 +1600,11 @@ async function buildAsobibaFile(a,includeRecs){
   }
   for(let i=0;i<manifest.spots.length;i++){
     const spot=manifest.spots[i];
+    if(spot.kind==="image"&&spot.imageBlob){
+      const path=`images/spot${i+1}${extOf(spot.imageName,spot.imageBlob.type)}`;
+      await putBlob(spot.imageBlob,path);spot.spotImageFile=path;
+    }
+    delete spot.imageBlob;
     for(let j=0;j<spot.sounds.length;j++){
       const item=spot.sounds[j];
       if(item.blob){
@@ -1608,6 +1748,12 @@ async function materializeAsobiba(manifest,entries){
     }
   }
   for(const spot of a.spots){
+    if(spot.spotImageFile){
+      if(!entries.has(spot.spotImageFile))
+        throw new Error(`場所の画像 ${spot.spotImageFile} が入っていません`);
+      spot.imageBlob=new Blob([entries.get(spot.spotImageFile)]);
+      spot.kind="image";delete spot.spotImageFile;
+    }
     spot.sounds=spot.sounds?.length?spot.sounds:[newItem("pon")];
     for(const item of spot.sounds){
       if(item.soundFile){
@@ -1618,18 +1764,33 @@ async function materializeAsobiba(manifest,entries){
       }
     }
   }
-  return a;
+  return normalizeAsobiba(a);
 }
 
 /* ===== init ===== */
 (async()=>{
   try{
     await openDB();
-    asobibas=(await dbAll("asobiba")).sort((x,y)=>x.createdAt.localeCompare(y.createdAt));
+    asobibas=(await dbAll("asobiba")).map(normalizeAsobiba)
+      .sort((x,y)=>x.createdAt.localeCompare(y.createdAt));
     recordings=await dbAll("recordings");
     if(asobibas.length===0){
       asobibas=seedSamples();
       for(const a of asobibas)await dbPut("asobiba",a);
+      localStorage.setItem("ponpon-samples-v","2");
+    }else if(localStorage.getItem("ponpon-samples-v")!=="2"){
+      /* add new samples once; refresh the animal sample's spots */
+      const samples=seedSamples();
+      for(const sample of samples){
+        const existing=asobibas.find(x=>x.name===sample.name);
+        if(!existing){asobibas.push(sample);await dbPut("asobiba",sample)}
+        else if(sample.name==="どうぶつ"&&existing.author==="ぽんぽんおとば"){
+          existing.spots=sample.spots;existing.description=sample.description;
+          await dbPut("asobiba",existing);
+        }
+      }
+      asobibas.sort((x,y)=>x.createdAt.localeCompare(y.createdAt));
+      localStorage.setItem("ponpon-samples-v","2");
     }
   }catch(e){
     asobibas=seedSamples();
