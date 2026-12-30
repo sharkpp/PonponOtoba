@@ -1,0 +1,21 @@
+// Tabler Icons (@tabler/icons-react, MIT).
+export {
+  IconHome,
+  IconPencil,
+  IconSettings,
+  IconDownload,
+  IconUpload,
+  IconInfoCircle,
+  IconX,
+  IconCheck,
+  IconPlus,
+  IconTrash,
+  IconPlayerPlay,
+  IconMusic,
+  IconArrowLeft,
+  IconShare,
+  IconLock,
+  IconRotate,
+  IconMicrophone,
+  IconPhoto,
+} from "@tabler/icons-react";

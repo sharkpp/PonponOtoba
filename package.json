@@ -1,12 +1,26 @@
 {
   "name": "ponpon-otoba",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Touch sound playground web app",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "test": "node tools/test.mjs"
   },
   "devDependencies": {
-    "puppeteer-core": "^26.3.0"
-  }
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@tabler/icons-react": "^3.64.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "type": "module"
 }

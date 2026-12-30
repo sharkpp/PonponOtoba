@@ -1,4 +1,5 @@
 // Verification: home/play/record/edit/lock/export/import + layout shots.
+// Builds the Vite app, serves dist/, and checks it in headless Chrome.
 // Usage: node tools/test.mjs
 import puppeteer from "puppeteer-core";
 import { execSync, spawn } from "node:child_process";
@@ -12,7 +13,8 @@ fs.mkdirSync(shots, { recursive: true });
 const chrome = execSync(
   "find ~/workspace/shot-tool/chrome-headless-shell -name chrome-headless-shell -type f | head -1"
 ).toString().trim();
-const server = spawn("python3", ["-m", "http.server", "8795"], { cwd: root, stdio: "ignore" });
+execSync("npm run build", { cwd: root, stdio: "inherit" });
+const server = spawn("python3", ["-m", "http.server", "8795", "--directory", "dist"], { cwd: root, stdio: "ignore" });
 await new Promise(r => setTimeout(r, 900));
 let failures = 0;
 const check = (name, ok, extra = "") => {
@@ -32,7 +34,7 @@ try {
 
   // portrait home
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
-  await page.goto("http://127.0.0.1:8795/index.html", { waitUntil: "networkidle0" });
+  await page.goto("http://127.0.0.1:8795/", { waitUntil: "networkidle0" });
   await sleep(600);
   check("home cards", await page.$$eval(".card", els => els.length) === 6);
   check("no author under title", !(await page.$(".cauthor")));
@@ -143,8 +145,15 @@ try {
       const rq = db.transaction("asobiba").objectStore("asobiba").getAll();
       rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
     });
-    const blob = await buildAsobibaFile(all.find(x=>x.name==="どうぶつ"), true);
+    const recs = await new Promise((res, rej) => {
+      const rq = db.transaction("recordings").objectStore("recordings").getAll();
+      rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+    });
+    const { buildAsobibaFile, zipRead, renderRecording, materializeAsobiba, readAsobibaFile } = window.__ponpon;
+    const blob = await buildAsobibaFile(all.find(x=>x.name==="どうぶつ"), true, recs);
     const entries = await zipRead(blob);
+    const reread = await readAsobibaFile(blob);
+    const materialized = await materializeAsobiba(reread.manifest, reread.entries);
     const manifest = JSON.parse(new TextDecoder().decode(entries.get("asobiba.json")));
     const wav = await renderRecording([
       { t: 0, item: { source: "builtin", builtinId: "pon", volume: 80, pitch: 0 }, pitchMul: 1 },
@@ -156,10 +165,15 @@ try {
       hasRec: Array.isArray(manifest.recordings) && manifest.recordings.length === 1,
       wavDur: wav.duration, wavMagic: String.fromCharCode(...wavHead),
       zipSize: blob.size,
+      materializedSpots: materialized.spots.length,
+      materializedName: materialized.name,
+      samplesKey: localStorage.getItem("ponpon-samples-v"),
     };
   });
   check("export manifest", rt.name === "どうぶつ" && rt.spots === 5, JSON.stringify(rt));
   check("export includes recording", rt.hasRec);
+  check("import roundtrip materializes", rt.materializedName === "どうぶつ" && rt.materializedSpots === 5);
+  check("samples key kept", rt.samplesKey === "2");
   check("wav render trimmed", rt.wavMagic === "RIFF" && rt.wavDur > 1 && rt.wavDur < 1.4,
     `dur=${rt.wavDur.toFixed(2)}`);
 
@@ -169,6 +183,7 @@ try {
     cx.fillStyle = "#f00"; cx.fillRect(50, 0, 50, 100);
     const blob = await new Promise(r => cv.toBlob(r, "image/png"));
     const spot = { kind: "image", imageBlob: blob, imageAspect: 1, size: 0.4, shape: "circle" };
+    const { spotHit } = window.__ponpon;
     return {
       transparent: await spotHit(spot, -40, 0, 400, 400),
       opaque: await spotHit(spot, 40, 0, 400, 400),
@@ -187,9 +202,12 @@ try {
   await sleep(500);
   await page.screenshot({ path: path.join(shots, "play-landscape.png") });
   await page.setViewport({ width: 1280, height: 800 });
-  await page.goto("http://127.0.0.1:8795/index.html", { waitUntil: "networkidle0" });
+  await page.goto("http://127.0.0.1:8795/", { waitUntil: "networkidle0" });
   await sleep(600);
   await page.screenshot({ path: path.join(shots, "home-desktop.png") });
+  await page.click("#settingsBtn");
+  await sleep(400);
+  check("version 0.3.0 shown", await page.$eval(".screen", el => el.textContent.includes("v0.3.0")));
 
   check("no page errors", errors.length === 0, errors.join(" | ").slice(0, 400));
   await browser.close();
